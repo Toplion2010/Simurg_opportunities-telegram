@@ -5,12 +5,6 @@
     "title": "305 EmpowHER Edition October 2026",
     "url": "https://305empowheroct2026.devpost.com"
   },
-  "305 hackshells edition september|2026-09-15": {
-    "ends_at": "2026-09-30",
-    "first_seen": "2026-09-15",
-    "title": "305 HackShells Edition September 2026",
-    "url": "https://305hackshellssep2026.devpost.com"
-  },
   "305 veterans edition november 305hackathons vercel app|2026-11-01": {
     "ends_at": "2026-11-30",
     "first_seen": "2026-11-01",
@@ -203,12 +197,6 @@
     "title": "Artificiathon 2026",
     "url": "https://artificiathon-2026.devpost.com"
   },
-  "assemblyai voice agent|2026-09-01": {
-    "ends_at": "2026-09-30",
-    "first_seen": "2026-08-23",
-    "title": "AssemblyAI - Voice Agent Hackathon",
-    "url": "https://lablab.ai/ai-hackathons/assemblyai-voice-agent-hackathon"
-  },
   "aws communication developer services cds agentic ai partner|2026-09-14": {
     "ends_at": "2026-10-28",
     "first_seen": "2026-09-14",
@@ -244,12 +232,6 @@
     "first_seen": "2026-11-02",
     "title": "BDBI x SpaceXSI Grokathon",
     "url": "https://bdbi-x-spacexsi.devpost.com"
-  },
-  "beginner s paradise firstcommit|2026-08-21": {
-    "ends_at": "2026-09-30",
-    "first_seen": "2026-08-23",
-    "title": "Beginner's Paradise - FirstCommit",
-    "url": "https://firstcommit.devpost.com"
   },
   "beyond the benchmark the binance agentic ai challenge|2026-09-18": {
     "ends_at": "2026-11-13",
@@ -431,23 +413,11 @@
     "title": "CodeRED: Orion",
     "url": "https://codered-orion-ccs.devpost.com"
   },
-  "codesprint by elite coders|2026-09-25": {
-    "ends_at": "2026-09-30",
-    "first_seen": "2026-09-25",
-    "title": "CodeSprint by Elite Coders",
-    "url": "https://codesprint-by-elitecoders.devpost.com"
-  },
   "codex x twitchcon|2026-10-23": {
     "ends_at": "2026-11-02",
     "first_seen": "2026-10-23",
     "title": "Codex x TwitchCon Hackathon",
     "url": "https://twitchcon-codex.devpost.com"
-  },
-  "competitive farming strategy game|2026-07-30": {
-    "ends_at": "2026-09-30",
-    "first_seen": "2026-08-24",
-    "title": "Competitive Farming Strategy Game",
-    "url": "https://www.kaggle.com/competitions/kaggriculture"
   },
   "cortensor 5|2026-10-16": {
     "ends_at": "2026-12-19",
@@ -526,12 +496,6 @@
     "first_seen": "2026-10-26",
     "title": "DATANOVA 2026 GLOBAL DATA-THON",
     "url": "https://datanova-2026-global-data-thon.devpost.com"
-  },
-  "decentrahack 2 0|2026-09-24": {
-    "ends_at": "2026-09-30",
-    "first_seen": "2026-09-24",
-    "title": "DecentraHack 2.0",
-    "url": "https://decentrahack-2-0.devpost.com"
   },
   "deck the pixels|2026-11-10": {
     "ends_at": "2026-12-07",
@@ -1312,12 +1276,6 @@
     "title": "Nexconn Build Challenge 2026",
     "url": "https://reskilll.com/hack/nexconn"
   },
-  "next byte hacks v4|2026-09-05": {
-    "ends_at": "2026-09-30",
-    "first_seen": "2026-09-05",
-    "title": "Next Byte Hacks: V4",
-    "url": "https://next-byte-hacks-v4.devpost.com"
-  },
   "next byte hacks v5|2026-10-06": {
     "ends_at": "2026-10-31",
     "first_seen": "2026-10-06",
@@ -1576,12 +1534,6 @@
     "title": "RevenueCat Shipaton 2026",
     "url": "https://revenuecat-shipaton-2026.devpost.com"
   },
-  "robust optical flow correspondence matching|2026-07-02": {
-    "ends_at": "2026-09-30",
-    "first_seen": "2026-08-24",
-    "title": "Robust Optical Flow Correspondence Matching",
-    "url": "https://roco-spring.github.io"
-  },
   "safedrive vla towards safety in autonomous driving|2026-10-15": {
     "ends_at": "2026-11-30",
     "first_seen": "2026-11-06",
@@ -1671,6 +1623,12 @@
     "first_seen": "2026-10-16",
     "title": "SPU Hacks",
     "url": "https://spu-hacks.devpost.com"
+  },
+  "stem for tomorrow|2026-11-30": {
+    "ends_at": "2026-12-12",
+    "first_seen": "2026-11-30",
+    "title": "STEM For Tomorrow",
+    "url": "https://stem-for-tomorrow.devpost.com"
   },
   "stem innovation challenge|2026-11-24": {
     "ends_at": "2026-11-25",
