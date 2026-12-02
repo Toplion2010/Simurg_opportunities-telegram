@@ -712,12 +712,6 @@
     "title": "Galuxium Nexus V2",
     "url": "https://galuxium-nexus-v2-29411.devpost.com"
   },
-  "gatewayhacks software ai|2026-09-01": {
-    "ends_at": "2026-10-02",
-    "first_seen": "2026-09-01",
-    "title": "GatewayHacks 2026 | Software & AI ",
-    "url": "https://gatewayhacks-2026.devpost.com"
-  },
   "gator quant hacks|2026-10-02": {
     "ends_at": "2026-10-04",
     "first_seen": "2026-08-31",
@@ -1192,6 +1186,12 @@
     "title": "Mergetober",
     "url": "https://mergetober.devpost.com"
   },
+  "merry shipmas online|2026-12-13": {
+    "ends_at": "2026-12-13",
+    "first_seen": "2026-12-02",
+    "title": "Merry Shipmas Online",
+    "url": "https://dev.events/conferences/merry-shipmas-online-ua4jd8lw"
+  },
   "meta vr start developer competition|2026-09-24": {
     "ends_at": "2026-11-18",
     "first_seen": "2026-09-24",
@@ -1582,6 +1582,12 @@
     "title": "Sim2Real Bimanual Robot Manipulation",
     "url": "https://robosyn-bench.net"
   },
+  "slapjam 4 monthly ai game jam|2026-12-29": {
+    "ends_at": "2026-12-31",
+    "first_seen": "2026-12-02",
+    "title": "Slapjam #4: Monthly AI Game Jam",
+    "url": "https://allhackathons.com/hackathon/slapjam-4-monthly-ai-game-jam"
+  },
   "slay hacks|2026-11-07": {
     "ends_at": "2026-12-07",
     "first_seen": "2026-11-07",
@@ -1744,17 +1750,17 @@
     "title": "Hack to the Future",
     "url": "https://hack-to-the-missing-future-ai.devpost.com"
   },
-  "transcribe code switched speech in underserved languages|2026-08-04": {
-    "ends_at": "2026-10-02",
-    "first_seen": "2026-09-14",
-    "title": "Transcribe Code-Switched Speech in Underserved Languages",
-    "url": "https://competitions.mozilladatacollective.com/competitions/group/lost-in-transcription"
-  },
   "trmi x lovhack multiplayer everything|2026-10-31": {
     "ends_at": "2026-11-01",
     "first_seen": "2026-10-31",
     "title": "TRMI X Lovhack : Multiplayer Everything Hackathon",
     "url": "https://lovhack-trmi-2026.devpost.com"
+  },
+  "twilio voice ai|2026-12-01": {
+    "ends_at": "2027-01-25",
+    "first_seen": "2026-12-02",
+    "title": "Twilio Voice AI Hackathon",
+    "url": "https://twilio.devpost.com"
   },
   "ugreen on ai nas|2026-10-22": {
     "ends_at": "2026-11-16",
