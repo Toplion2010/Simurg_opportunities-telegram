@@ -479,6 +479,12 @@
     "title": "CSC Winter Sparkathon",
     "url": "https://csc-winter-sparkathon.devpost.com"
   },
+  "ctf cicada|2026-12-10": {
+    "ends_at": "2027-01-10",
+    "first_seen": "2026-12-03",
+    "title": "CTF CICADA 2026",
+    "url": "https://ctf-cicada26.devfolio.co"
+  },
   "ctrl v|2026-11-06": {
     "ends_at": "2026-11-10",
     "first_seen": "2026-11-06",
@@ -538,6 +544,12 @@
     "first_seen": "2026-11-23",
     "title": "Dev 2.0 ",
     "url": "https://dev-2-0.devpost.com"
+  },
+  "dev winter of creativity|2026-12-02": {
+    "ends_at": "2026-12-04",
+    "first_seen": "2026-12-03",
+    "title": "Dev Winter of Creativity",
+    "url": "https://devwoc.devpost.com"
   },
   "devfest|2026-11-14": {
     "ends_at": "2026-11-15",
@@ -1102,12 +1114,6 @@
     "title": "Kiroween 2026",
     "url": "https://kiroween.devpost.com"
   },
-  "kurukshetra ctf|2026-10-03": {
-    "ends_at": "2026-10-03",
-    "first_seen": "2026-10-03",
-    "title": "Kurukshetra CTF",
-    "url": "https://kurukshetractf.devpost.com"
-  },
   "l2rpn optimal power network management|2026-08-24": {
     "ends_at": "2026-10-09",
     "first_seen": "2026-10-08",
@@ -1492,6 +1498,12 @@
     "title": "RealPDE: Scientific ML for Real-World Physical Systems",
     "url": "https://realpdecompetition.github.io"
   },
+  "red team ai agents into breaking their rules|2026-11-24": {
+    "ends_at": "2026-12-13",
+    "first_seen": "2026-12-03",
+    "title": "Red-Team AI Agents Into Breaking Their Rules",
+    "url": "https://compete.parsewave.ai/starlight-arena"
+  },
   "reddit s daily games|2026-11-11": {
     "ends_at": "2026-12-08",
     "first_seen": "2026-11-11",
@@ -1611,6 +1623,12 @@
     "first_seen": "2026-11-03",
     "title": "Solana Hackathon",
     "url": "https://events.mlh.com/events/15200-solana-hackathon"
+  },
+  "speed demon ii golden gate grand prix|2027-01-29": {
+    "ends_at": "2027-02-01",
+    "first_seen": "2026-12-03",
+    "title": "Speed Demon II: Golden Gate Grand Prix",
+    "url": "https://allhackathons.com/hackathon/speed-demon-ii-golden-gate-grand-prix"
   },
   "spu hacks|2026-10-15": {
     "ends_at": "2026-10-18",
