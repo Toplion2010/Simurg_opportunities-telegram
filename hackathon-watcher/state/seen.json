@@ -47,6 +47,12 @@
     "title": "Agentic Hackathon",
     "url": "https://agentic-hackathon.devpost.com"
   },
+  "agentra 2k26|2026-12-04": {
+    "ends_at": "2027-02-12",
+    "first_seen": "2026-12-04",
+    "title": "AGENTRA 2K26",
+    "url": "https://agentra-2k26.devpost.com"
+  },
   "agents that act systems that answer|2026-11-28": {
     "ends_at": "2026-12-01",
     "first_seen": "2026-11-28",
@@ -112,12 +118,6 @@
     "first_seen": "2026-10-01",
     "title": "AIC Internal Competition -2026 (Agentic AI) ",
     "url": "https://aic-ic-2026.devpost.com"
-  },
-  "algothon 26|2026-10-04": {
-    "ends_at": "2026-10-04",
-    "first_seen": "2026-09-25",
-    "title": "ALGOTHON'26",
-    "url": "https://algothon.devfolio.co"
   },
   "all you can do with ai|2026-10-07": {
     "ends_at": "2026-10-12",
@@ -664,18 +664,6 @@
     "title": "FCA Hacks",
     "url": "https://lis-hack-day.devpost.com"
   },
-  "fik fair|2026-09-29": {
-    "ends_at": "2026-10-04",
-    "first_seen": "2026-09-29",
-    "title": "FIK FAIR 2026",
-    "url": "https://fik-fair-2026.devpost.com"
-  },
-  "financial cybersecurity challenge|2026-10-03": {
-    "ends_at": "2026-10-04",
-    "first_seen": "2026-10-03",
-    "title": "Financial Cybersecurity Challenge 2026",
-    "url": "https://finance-cybersecurity2026.devpost.com"
-  },
   "five nights with ai|2026-10-24": {
     "ends_at": "2026-10-24",
     "first_seen": "2026-10-24",
@@ -700,6 +688,12 @@
     "title": "From Vision to Impact: Building Web3 for Social Good",
     "url": "https://dev.events/conferences/from-vision-to-impact-building-web3-for-social-good-0jqzew0i"
   },
+  "frontier 26|2026-12-04": {
+    "ends_at": "2026-12-24",
+    "first_seen": "2026-12-04",
+    "title": "FRONTIER//26",
+    "url": "https://frontier26.devpost.com"
+  },
   "fsrgfsggge|2026-10-16": {
     "ends_at": "2026-11-30",
     "first_seen": "2026-10-16",
@@ -712,23 +706,11 @@
     "title": "FUSE Society Blueprint 2026",
     "url": "https://fuse-society-blueprint-2026.devpost.com"
   },
-  "future innovators hackothon|2026-10-02": {
-    "ends_at": "2026-10-04",
-    "first_seen": "2026-10-03",
-    "title": "Future innovators hackothon ",
-    "url": "https://future-innovators-hackothon.devpost.com"
-  },
   "galuxium nexus v2|2026-07-15": {
     "ends_at": "2026-10-31",
     "first_seen": "2026-09-13",
     "title": "Galuxium Nexus V2",
     "url": "https://galuxium-nexus-v2-29411.devpost.com"
-  },
-  "gator quant hacks|2026-10-02": {
-    "ends_at": "2026-10-04",
-    "first_seen": "2026-08-31",
-    "title": "Gator Quant Hacks",
-    "url": "https://www.gqhacks.com"
   },
   "gdg x cs project sprint|2026-11-23": {
     "ends_at": "2026-11-24",
@@ -1162,12 +1144,6 @@
     "title": "Life After Code",
     "url": "https://gitlab-transcend.devpost.com"
   },
-  "lovhack season 3|2026-09-26": {
-    "ends_at": "2026-10-04",
-    "first_seen": "2026-09-26",
-    "title": "LovHack Season 3",
-    "url": "https://lovhack-season-3.devpost.com"
-  },
   "makeuc|2026-11-07": {
     "ends_at": "2026-11-08",
     "first_seen": "2026-09-23",
@@ -1287,6 +1263,12 @@
     "first_seen": "2026-08-23",
     "title": "Next Founders Hackathon",
     "url": "https://next-founders.devpost.com"
+  },
+  "nextgen stem|2026-12-26": {
+    "ends_at": "2027-01-02",
+    "first_seen": "2026-12-04",
+    "title": "NextGen STEM Hackathon",
+    "url": "https://www.nextgenstem.xyz"
   },
   "nextspark hacks|2026-10-21": {
     "ends_at": "2026-10-26",
@@ -1630,6 +1612,12 @@
     "title": "Speed Demon II: Golden Gate Grand Prix",
     "url": "https://allhackathons.com/hackathon/speed-demon-ii-golden-gate-grand-prix"
   },
+  "speed demon part ii golden gate grand prix|2027-01-29": {
+    "ends_at": "2027-02-01",
+    "first_seen": "2026-12-04",
+    "title": "Speed Demon Part II: Golden Gate Grand Prix",
+    "url": "https://speeddemon.dev/2027"
+  },
   "spu hacks|2026-10-15": {
     "ends_at": "2026-10-18",
     "first_seen": "2026-10-16",
@@ -1683,6 +1671,12 @@
     "first_seen": "2026-10-15",
     "title": "Syntax Error 2026",
     "url": "https://syntax-error-6.devfolio.co"
+  },
+  "syntax hacks|2026-12-14": {
+    "ends_at": "2027-01-17",
+    "first_seen": "2026-12-04",
+    "title": "Syntax Hacks 2026",
+    "url": "https://www.syntaxhacks.org"
   },
   "taskforge|2026-10-17": {
     "ends_at": "2026-10-24",
@@ -1899,6 +1893,12 @@
     "first_seen": "2026-09-29",
     "title": "YouCam API Skin AI & eCommerce VTO Hackathon",
     "url": "https://youcam-api-skin-ai-ecommerce.devpost.com"
+  },
+  "zero g hacks|2026-12-04": {
+    "ends_at": "2026-12-07",
+    "first_seen": "2026-12-04",
+    "title": "Zero-G Hacks",
+    "url": "https://zero-g-hacks.devpost.com"
   },
   "zyrelyx global ai|2026-12-01": {
     "ends_at": "2026-12-07",
