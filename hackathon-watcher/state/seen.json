@@ -41,6 +41,12 @@
     "title": "Affinda AI Innovation Challenge",
     "url": "https://affinda-challenge.devpost.com"
   },
+  "africa|2027-05-20": {
+    "ends_at": "2027-05-21",
+    "first_seen": "2026-12-07",
+    "title": "Africa",
+    "url": "https://dev.events/hackathons/AF"
+  },
   "agentic|2026-11-01": {
     "ends_at": "2026-11-10",
     "first_seen": "2026-11-01",
@@ -143,6 +149,12 @@
     "title": "AMD x Lablab AI Academy Challenge",
     "url": "https://lablab.ai/ai-hackathons/amd-lablab-ai-academy-challenge"
   },
+  "angular|2027-05-20": {
+    "ends_at": "2027-05-21",
+    "first_seen": "2026-12-07",
+    "title": "Angular",
+    "url": "https://dev.events/hackathons/angular"
+  },
   "anna ai app builder program|2026-09-01": {
     "ends_at": null,
     "first_seen": "2026-08-23",
@@ -160,6 +172,12 @@
     "first_seen": "2026-10-18",
     "title": "AQX Sports Analytics Data Bowl 4.0",
     "url": "https://aqxanalyticsfour.devpost.com"
+  },
+  "ar vr xr|2027-05-20": {
+    "ends_at": "2027-05-21",
+    "first_seen": "2026-12-07",
+    "title": "AR / VR / XR",
+    "url": "https://dev.events/hackathons/vr"
   },
   "arbiter hacks v1|2026-10-20": {
     "ends_at": "2026-12-21",
@@ -203,11 +221,23 @@
     "title": "Arkiv: Global Tour Stop 🌍",
     "url": "https://arkiv.devfolio.co"
   },
+  "artificial intelligence ai|None": {
+    "ends_at": "2027-05-21",
+    "first_seen": "2026-12-07",
+    "title": "Artificial Intelligence (AI)",
+    "url": "https://dev.events/hackathons/ai"
+  },
   "artificiathon|2026-11-29": {
     "ends_at": "2026-12-05",
     "first_seen": "2026-11-29",
     "title": "Artificiathon 2026",
     "url": "https://artificiathon-2026.devpost.com"
+  },
+  "asia|2027-05-20": {
+    "ends_at": "2027-05-21",
+    "first_seen": "2026-12-07",
+    "title": "Asia",
+    "url": "https://dev.events/hackathons/AS"
   },
   "aws communication developer services cds agentic ai partner|2026-09-14": {
     "ends_at": "2026-10-28",
@@ -220,6 +250,12 @@
     "first_seen": "2026-11-02",
     "title": "AWS MSP AI Hackathon",
     "url": "https://aws-agentic-msp.devpost.com"
+  },
+  "aws|2027-05-20": {
+    "ends_at": "2027-05-21",
+    "first_seen": "2026-12-07",
+    "title": "AWS",
+    "url": "https://dev.events/hackathons/aws"
   },
   "banana hacks|2026-10-09": {
     "ends_at": "2026-10-12",
@@ -250,6 +286,12 @@
     "first_seen": "2026-09-18",
     "title": "Beyond the Benchmark: The Binance Agentic AI Challenge",
     "url": "https://dev.events/conferences/beyond-the-benchmark-the-binance-agentic-ai-challenge-2etkewsh"
+  },
+  "big data|2027-05-20": {
+    "ends_at": "2027-05-21",
+    "first_seen": "2026-12-07",
+    "title": "Big Data",
+    "url": "https://dev.events/hackathons/bigdata"
   },
   "biodiscovery exploring the science of life|2026-12-05": {
     "ends_at": "2026-12-26",
@@ -389,6 +431,12 @@
     "title": "Cloud9 x JetBrains: Sky's The Limit Hackathon 2026",
     "url": "https://cloud9.devpost.com"
   },
+  "cloud|2027-05-20": {
+    "ends_at": "2027-05-21",
+    "first_seen": "2026-12-07",
+    "title": "Cloud",
+    "url": "https://dev.events/hackathons/cloud"
+  },
   "code con|2026-10-28": {
     "ends_at": "2026-10-30",
     "first_seen": "2026-10-28",
@@ -412,6 +460,12 @@
     "first_seen": "2026-08-23",
     "title": "Code for Humanity",
     "url": "https://code-for-humanity.devpost.com"
+  },
+  "codeathon 27|2026-12-07": {
+    "ends_at": "2027-01-06",
+    "first_seen": "2026-12-07",
+    "title": "Codeathon '27",
+    "url": "https://codeathon-27.devpost.com"
   },
   "codefestthon|2026-11-21": {
     "ends_at": "2026-11-24",
@@ -627,6 +681,12 @@
     "first_seen": "2026-09-27",
     "title": "EurekaDev 2026",
     "url": "https://eurekadev.devpost.com"
+  },
+  "europe|2027-05-20": {
+    "ends_at": "2027-05-21",
+    "first_seen": "2026-12-07",
+    "title": "Europe",
+    "url": "https://dev.events/hackathons/EU"
   },
   "event contracts|2026-08-25": {
     "ends_at": null,
@@ -849,6 +909,12 @@
     "first_seen": "2026-09-15",
     "title": "HACK47: OFFGRID",
     "url": "https://hack47-offgrid.devpost.com"
+  },
+  "hack4service acesshack|2026-12-07": {
+    "ends_at": "2026-12-18",
+    "first_seen": "2026-12-07",
+    "title": "Hack4Service: AcessHack",
+    "url": "https://hack4service-neurohack.devpost.com"
   },
   "hackfinity27|2026-12-15": {
     "ends_at": "2026-12-18",
@@ -1324,6 +1390,12 @@
     "title": "NorCal Hacks 27",
     "url": "https://norcal-hacks-27.devpost.com"
   },
+  "north america|2027-05-20": {
+    "ends_at": "2027-05-21",
+    "first_seen": "2026-12-07",
+    "title": "North America",
+    "url": "https://dev.events/hackathons/NA"
+  },
   "ntu x st engineering|2026-10-12": {
     "ends_at": "2026-10-17",
     "first_seen": "2026-10-12",
@@ -1335,6 +1407,18 @@
     "first_seen": "2026-11-18",
     "title": "OBSCURA: Satellite AI Research Challenge",
     "url": "https://obscura.devpost.com"
+  },
+  "oceania|2027-05-20": {
+    "ends_at": "2027-05-21",
+    "first_seen": "2026-12-07",
+    "title": "Oceania",
+    "url": "https://dev.events/hackathons/OC"
+  },
+  "online|2027-05-20": {
+    "ends_at": "2027-05-21",
+    "first_seen": "2026-12-07",
+    "title": "Online",
+    "url": "https://dev.events/hackathons/ON"
   },
   "open agentic web challenge|2026-11-11": {
     "ends_at": "2027-01-11",
@@ -1629,6 +1713,12 @@
     "first_seen": "2026-11-03",
     "title": "Solana Hackathon",
     "url": "https://events.mlh.com/events/15200-solana-hackathon"
+  },
+  "south america|2027-05-20": {
+    "ends_at": "2027-05-21",
+    "first_seen": "2026-12-07",
+    "title": "South America",
+    "url": "https://dev.events/hackathons/SA"
   },
   "speed demon ii golden gate grand prix|2027-01-29": {
     "ends_at": "2027-02-01",
