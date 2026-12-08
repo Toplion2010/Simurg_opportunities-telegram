@@ -35,12 +35,6 @@
     "title": "Aevum Builder Challenge #1",
     "url": "https://dorahacks.io/hackathon/qday/detail"
   },
-  "affinda ai innovation challenge|2026-10-05": {
-    "ends_at": "2026-10-08",
-    "first_seen": "2026-10-05",
-    "title": "Affinda AI Innovation Challenge",
-    "url": "https://affinda-challenge.devpost.com"
-  },
   "africa|2027-05-20": {
     "ends_at": "2027-05-21",
     "first_seen": "2026-12-07",
@@ -251,6 +245,12 @@
     "title": "AWS MSP AI Hackathon",
     "url": "https://aws-agentic-msp.devpost.com"
   },
+  "aws partnerships re imagined agents and automations|2026-11-18": {
+    "ends_at": "2027-01-20",
+    "first_seen": "2026-12-08",
+    "title": "AWS Partnerships re:Imagined - Agents and Automations Hackathon",
+    "url": "https://awspartnerautomation.devpost.com"
+  },
   "aws|2027-05-20": {
     "ends_at": "2027-05-21",
     "first_seen": "2026-12-07",
@@ -388,6 +388,12 @@
     "first_seen": "2026-11-16",
     "title": "BuildyourOwnWebsite",
     "url": "https://buildyourownwebsite.devpost.com"
+  },
+  "callin io 1|2027-01-08": {
+    "ends_at": "2027-01-10",
+    "first_seen": "2026-12-08",
+    "title": "Callin.io Hackathon #1",
+    "url": "https://callin.io/it/hackathon"
   },
   "cats|2026-12-05": {
     "ends_at": "2026-12-06",
@@ -814,6 +820,12 @@
     "title": "Gensyn Agent Arena Competition: Evidence Mining",
     "url": "https://dorahacks.io/hackathon/delphi-agent-competition2/detail"
   },
+  "gin issue queue sprint|2026-12-09": {
+    "ends_at": "2026-12-09",
+    "first_seen": "2026-12-08",
+    "title": "Gin issue queue sprint",
+    "url": "https://dev.events/conferences/gin-issue-queue-sprint-6i0xirsf"
+  },
   "girls who code hhs|2026-10-15": {
     "ends_at": "2026-10-29",
     "first_seen": "2026-10-15",
@@ -1078,12 +1090,6 @@
     "title": "IEEE Hack For Humanity",
     "url": "https://ieee-ai-hack-for-humanity.devpost.com"
   },
-  "impacthack|2026-10-01": {
-    "ends_at": "2026-10-08",
-    "first_seen": "2026-10-01",
-    "title": "ImpactHack 2026",
-    "url": "https://impacthack26.devpost.com"
-  },
   "imperial ai|2026-11-14": {
     "ends_at": "2026-11-15",
     "first_seen": "2026-11-14",
@@ -1167,6 +1173,12 @@
     "first_seen": "2026-11-14",
     "title": "Kearney PERLab x Velocity AI Hackathon",
     "url": "https://kearney-x-velocity-ai.devpost.com"
+  },
+  "keep alive 12 12|2026-12-12": {
+    "ends_at": "2026-12-12",
+    "first_seen": "2026-12-08",
+    "title": "Keep-alive 12.12",
+    "url": "https://dev.events/conferences/keep-alive-12-12-0f8o8bd"
   },
   "keeperhub the agent economy|2026-09-06": {
     "ends_at": null,
@@ -1875,6 +1887,12 @@
     "first_seen": "2026-10-24",
     "title": "The Top 500 (UH v2)",
     "url": "https://the-top-500-uh-v2.devpost.com"
+  },
+  "thunder code season 01|2026-12-10": {
+    "ends_at": "2026-12-18",
+    "first_seen": "2026-12-08",
+    "title": "Thunder Code Season 01",
+    "url": "https://thunder-code-season.devfolio.co"
   },
   "to the future|2026-10-20": {
     "ends_at": "2026-10-27",
