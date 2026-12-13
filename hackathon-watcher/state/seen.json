@@ -215,6 +215,12 @@
     "title": "ARC Prize 2026 - Paper Track",
     "url": "https://www.kaggle.com/competitions/arc-prize-2026-paper-track"
   },
+  "archil holidya|None": {
+    "ends_at": "2026-12-14",
+    "first_seen": "2026-12-13",
+    "title": "Archil Holidya Hackathon",
+    "url": "https://archil.com/holiday-hackathon"
+  },
   "arioron think|2026-12-10": {
     "ends_at": "2026-12-17",
     "first_seen": "2026-12-10",
@@ -268,6 +274,12 @@
     "first_seen": "2026-12-07",
     "title": "AWS",
     "url": "https://dev.events/hackathons/aws"
+  },
+  "barcelona|2027-02-12": {
+    "ends_at": "2026-12-13",
+    "first_seen": "2026-12-13",
+    "title": "Barcelona Hackathon 2026",
+    "url": "https://www.barcelonahackathon.com"
   },
   "bath game jam|2026-11-23": {
     "ends_at": "2026-11-30",
@@ -796,6 +808,12 @@
     "title": "Five Nights with AI",
     "url": "https://five-nights-with-ai.devpost.com"
   },
+  "forgis x nvidia physical ai|None": {
+    "ends_at": "2026-12-13",
+    "first_seen": "2026-12-13",
+    "title": "Forgis x NVIDIA Physical AI Hackathon",
+    "url": "https://dev.events/conferences/forgis-x-nvidia-physical-ai-hackathon-iguoflir"
+  },
   "founding 100|2026-10-22": {
     "ends_at": "2026-10-31",
     "first_seen": "2026-10-18",
@@ -939,6 +957,12 @@
     "first_seen": "2026-11-22",
     "title": "Glushkov 2026 GameDev Contest",
     "url": "https://glushkov-2026-gamedev-contest.devpost.com"
+  },
+  "gnome tavern gno land|2026-11-23": {
+    "ends_at": "2026-12-18",
+    "first_seen": "2026-12-13",
+    "title": "Gnome Tavern Hackathon | Gno.land",
+    "url": "https://dorahacks.io/hackathon/gnome-tavern/detail"
   },
   "gnome tavern gno land|2026-11-24": {
     "ends_at": "2026-12-18",
@@ -1224,9 +1248,9 @@
   },
   "innovate for impact|2026-11-29": {
     "ends_at": "2026-12-18",
-    "first_seen": "2026-11-29",
+    "first_seen": "2026-12-13",
     "title": "Innovate for Impact",
-    "url": "https://innovate-for-impact-32265.devpost.com"
+    "url": "https://dev.events/conferences/innovate-for-impact-isc7jjly"
   },
   "innovateher girls who code|2026-11-10": {
     "ends_at": "2026-12-13",
@@ -1354,6 +1378,12 @@
     "title": "Life After Code",
     "url": "https://gitlab-transcend.devpost.com"
   },
+  "london|2027-05-20": {
+    "ends_at": "2027-05-21",
+    "first_seen": "2026-12-13",
+    "title": "London",
+    "url": "https://dev.events/hackathons/EU/GB/London"
+  },
   "machine learning ml|None": {
     "ends_at": "2027-05-21",
     "first_seen": "2026-12-09",
@@ -1395,6 +1425,18 @@
     "first_seen": "2026-12-12",
     "title": "Merry Shipmas Bengaluru",
     "url": "https://dev.events/conferences/merry-shipmas-bengaluru-mr6iso9k"
+  },
+  "merry shipmas london|None": {
+    "ends_at": "2026-12-18",
+    "first_seen": "2026-12-13",
+    "title": "Merry Shipmas London",
+    "url": "https://dev.events/conferences/merry-shipmas-london-spq93je6"
+  },
+  "merry shipmas new york|None": {
+    "ends_at": "2026-12-14",
+    "first_seen": "2026-12-13",
+    "title": "Merry Shipmas New York",
+    "url": "https://dev.events/conferences/merry-shipmas-new-york-e5e16nbh"
   },
   "merry shipmas online|2026-12-13": {
     "ends_at": "2026-12-13",
@@ -1498,6 +1540,12 @@
     "title": "Neural Storm",
     "url": "https://neuralstorm.devpost.com"
   },
+  "neuroai|2026-12-13": {
+    "ends_at": "2026-12-27",
+    "first_seen": "2026-12-13",
+    "title": "NeuroAI Hackathon",
+    "url": "https://neuroai-hackathon.devpost.com"
+  },
   "neurohack fall rewiring pathways innovative neuroscience|2026-12-05": {
     "ends_at": "2026-12-06",
     "first_seen": "2026-12-05",
@@ -1509,6 +1557,12 @@
     "first_seen": "2026-12-05",
     "title": "NeuroQuest - Exploring the Science of the Mind",
     "url": "https://neuro-quest.devpost.com"
+  },
+  "new york|2027-05-20": {
+    "ends_at": "2027-05-21",
+    "first_seen": "2026-12-13",
+    "title": "New York",
+    "url": "https://dev.events/hackathons/NA/US/NY/New_York"
   },
   "nexconn build challenge|2026-10-23": {
     "ends_at": "2026-12-01",
@@ -1746,9 +1800,9 @@
   },
   "qnx global|2026-11-02": {
     "ends_at": "2026-12-15",
-    "first_seen": "2026-11-02",
+    "first_seen": "2026-12-13",
     "title": "QNX Global Hackathon",
-    "url": "https://qnx.devpost.com"
+    "url": "https://dev.events/conferences/qnx-global-hackathon-fhdntczk"
   },
   "quantitative physical reasoning for vlms|2026-06-30": {
     "ends_at": "2026-11-05",
@@ -1852,6 +1906,18 @@
     "title": "Santa 2026: Write Short Programs To Solve Arithmetic Puzzles",
     "url": "https://www.kaggle.com/competitions/santa-2026"
   },
+  "sao paulo|2027-05-20": {
+    "ends_at": "2027-05-21",
+    "first_seen": "2026-12-13",
+    "title": "Sao Paulo",
+    "url": "https://dev.events/hackathons/SA/BR/Sao_Paulo"
+  },
+  "schlieren|2027-05-20": {
+    "ends_at": "2027-05-21",
+    "first_seen": "2026-12-13",
+    "title": "Schlieren",
+    "url": "https://dev.events/hackathons/EU/CH/Schlieren"
+  },
   "scope ai thon ai for detection of acute patient deterioration|2026-11-01": {
     "ends_at": "2026-11-14",
     "first_seen": "2026-11-01",
@@ -1866,9 +1932,9 @@
   },
   "silicon valley buildathon|2026-11-08": {
     "ends_at": "2026-12-15",
-    "first_seen": "2026-11-09",
+    "first_seen": "2026-12-13",
     "title": "Silicon Valley Buildathon",
-    "url": "https://silicon-valley-buildathon.devpost.com"
+    "url": "https://dev.events/conferences/silicon-valley-buildathon-y-gampbx"
   },
   "singapore|2027-05-20": {
     "ends_at": "2027-05-21",
@@ -2013,6 +2079,12 @@
     "first_seen": "2026-12-04",
     "title": "Syntax Hacks 2026",
     "url": "https://www.syntaxhacks.org"
+  },
+  "são paulo|2026-12-16": {
+    "ends_at": "2026-12-16",
+    "first_seen": "2026-12-13",
+    "title": "Hackathon São Paulo",
+    "url": "https://dev.events/conferences/hackathon-sao-paulo-ecobdwa4"
   },
   "taskforge|2026-10-17": {
     "ends_at": "2026-10-24",
