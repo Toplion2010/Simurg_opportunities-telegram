@@ -89,6 +89,12 @@
     "title": "AI for Humanity",
     "url": "https://ai-for-humanity.devpost.com"
   },
+  "ai for humanity|None": {
+    "ends_at": "2026-12-27",
+    "first_seen": "2026-12-14",
+    "title": "AI for Humanity",
+    "url": "https://dev.events/conferences/ai-for-humanity-xnd6urb5"
+  },
   "ai for medicine a global student on the future of care|2026-11-04": {
     "ends_at": "2026-12-04",
     "first_seen": "2026-11-05",
@@ -130,6 +136,12 @@
     "first_seen": "2026-11-18",
     "title": "AI@UCF Semester Sprint",
     "url": "https://semester-sprint.devpost.com"
+  },
+  "algobharat regional|2026-03-19": {
+    "ends_at": "2027-01-01",
+    "first_seen": "2026-12-14",
+    "title": "AlgoBharat Regional Hackathons",
+    "url": "https://dorahacks.io/hackathon/algobharat-regional-hack/detail"
   },
   "amd ai league|2026-09-01": {
     "ends_at": "2026-12-01",
@@ -431,6 +443,12 @@
     "title": "Callin.io Hackathon #1",
     "url": "https://callin.io/it/hackathon"
   },
+  "callin io 1|None": {
+    "ends_at": "2027-01-10",
+    "first_seen": "2026-12-14",
+    "title": "Callin.io Hackathon #1",
+    "url": "https://callin.io/it/hackathon"
+  },
   "cats|2026-12-05": {
     "ends_at": "2026-12-06",
     "first_seen": "2026-12-05",
@@ -448,12 +466,6 @@
     "first_seen": "2026-11-10",
     "title": "checkpoint 1 — games for good",
     "url": "https://checkpointhacks.org"
-  },
-  "child safety in ai|2026-10-12": {
-    "ends_at": "2026-10-14",
-    "first_seen": "2026-10-13",
-    "title": "Child Safety in AI",
-    "url": "https://child-safety-in-ai.devpost.com"
   },
   "civic|2026-11-12": {
     "ends_at": "2026-11-14",
@@ -966,7 +978,7 @@
   },
   "gnome tavern gno land|2026-11-23": {
     "ends_at": "2026-12-18",
-    "first_seen": "2026-12-13",
+    "first_seen": "2026-12-14",
     "title": "Gnome Tavern Hackathon | Gno.land",
     "url": "https://dorahacks.io/hackathon/gnome-tavern/detail"
   },
@@ -1137,12 +1149,6 @@
     "first_seen": "2026-10-06",
     "title": "Huawei Ireland Tech Arena 2026",
     "url": "https://www.hackathon.com/event/huawei-ireland-tech-arena-2026-6ac54367612836bf413df387"
-  },
-  "human ai 1750 prize pool|2026-10-14": {
-    "ends_at": "2026-10-14",
-    "first_seen": "2026-10-14",
-    "title": "Human + AI Hackathon ($1750 Prize Pool)",
-    "url": "https://human-ai-hackathon.devpost.com"
   },
   "human aware vision and language navigation|2026-10-15": {
     "ends_at": "2026-11-30",
@@ -1503,18 +1509,6 @@
     "first_seen": "2026-10-30",
     "title": "Mozilla Otari Hackathon - Devs Wilding Online!",
     "url": "https://dorahacks.io/hackathon/mozilla-devs-wilding/detail"
-  },
-  "multimodal ai|2026-09-29": {
-    "ends_at": "2026-10-14",
-    "first_seen": "2026-09-29",
-    "title": "Multimodal AI Hackathon 2026",
-    "url": "https://multimodal-ai-hackathon-2026-7.devpost.com"
-  },
-  "multimodal ai|2026-09-30": {
-    "ends_at": "2026-10-14",
-    "first_seen": "2026-09-22",
-    "title": "Multimodal AI Hackathon 2026",
-    "url": "https://allhackathons.com/hackathon/multimodal-ai-hackathon-2026"
   },
   "myocardia segment myocarditis lesions in cardiac mri|2027-01-11": {
     "ends_at": "2027-03-31",
@@ -2038,6 +2032,12 @@
     "title": "Starlight Arena: AI Red-Teaming Competition",
     "url": "https://dev.events/conferences/starlight-arena-ai-red-teaming-competition-lov04t-u"
   },
+  "stellar hacks full orbit|2026-12-10": {
+    "ends_at": "2026-12-30",
+    "first_seen": "2026-12-14",
+    "title": "Stellar Hacks: Full Orbit",
+    "url": "https://dorahacks.io/hackathon/stellar-hacks-full-orbit/detail"
+  },
   "stem for tomorrow|2026-11-30": {
     "ends_at": "2026-12-19",
     "first_seen": "2026-12-13",
@@ -2272,6 +2272,12 @@
     "title": "UrbanForge: Engineering Tomorrow's Cities",
     "url": "https://urbanforge.devpost.com"
   },
+  "urbanforge engineering tomorrow s cities|None": {
+    "ends_at": "2026-12-28",
+    "first_seen": "2026-12-14",
+    "title": "UrbanForge: Engineering Tomorrow's Cities",
+    "url": "https://dev.events/conferences/urban-forge-engineering-tomorrow-s-cities-wvl6tbxn"
+  },
   "uxc nyu fall design a thon|2026-11-02": {
     "ends_at": "2026-11-07",
     "first_seen": "2026-11-02",
@@ -2295,12 +2301,6 @@
     "first_seen": "2026-12-09",
     "title": "Vue",
     "url": "https://dev.events/hackathons/vue"
-  },
-  "warriorhacks 2 0|2026-09-28": {
-    "ends_at": "2026-10-14",
-    "first_seen": "2026-09-28",
-    "title": "WarriorHacks 2.0",
-    "url": "https://warriorhacks-2-0.devpost.com"
   },
   "web frontend|2027-05-20": {
     "ends_at": "2027-05-21",
@@ -2367,6 +2367,12 @@
     "first_seen": "2026-09-14",
     "title": "Xylem Global Student Innovation Challenge 2026",
     "url": "https://www.hackathon.com/event/xylem-global-student-innovation-challenge-2026-6aa862e261509030e7e6436f"
+  },
+  "yai singapore youth ai 27 ages 7 24|None": {
+    "ends_at": "2027-01-02",
+    "first_seen": "2026-12-14",
+    "title": "YAI Singapore: Youth AI Hackathon 2026–27 (ages 7–24)",
+    "url": "https://dev.events/conferences/yai-singapore-youth-ai-hackathon-2026-27-ages-7-24-ojaucffm"
   },
   "youcam api skin ai ecommerce vto|2026-09-29": {
     "ends_at": "2026-11-02",
