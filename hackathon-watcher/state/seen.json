@@ -1486,12 +1486,6 @@
     "title": "ML Empowerment Build Challenge 4.0",
     "url": "https://ml-build-challenge-4.devpost.com"
   },
-  "mlai|2026-09-18": {
-    "ends_at": "2026-10-16",
-    "first_seen": "2026-09-18",
-    "title": "MLAI Hackathon 2026",
-    "url": "https://mlai-hackathon.devpost.com"
-  },
   "mountain view|2027-05-20": {
     "ends_at": "2027-05-21",
     "first_seen": "2026-12-12",
@@ -1923,6 +1917,12 @@
     "first_seen": "2026-12-12",
     "title": "Singapore",
     "url": "https://dev.events/hackathons/AS/SG"
+  },
+  "skyvex 27|2026-12-15": {
+    "ends_at": "2026-12-28",
+    "first_seen": "2026-12-16",
+    "title": "SKYVEX'27",
+    "url": "https://skyvex.devfolio.co"
   },
   "slapjam 4 monthly ai game jam|2026-12-29": {
     "ends_at": "2026-12-31",
