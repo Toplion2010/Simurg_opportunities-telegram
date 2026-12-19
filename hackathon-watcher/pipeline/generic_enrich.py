@@ -190,6 +190,13 @@ def _firecrawl_page_text(url: str, api_key: str) -> str | None:
     return _firecrawl_page(url, api_key)[0]
 
 
+def firecrawl_raw_html(url: str, api_key: str) -> str:
+    """The page's raw html as Firecrawl rendered it, for a source's own
+    parser to read when the site blocks this bot's direct fetch (Devpost).
+    Raises on an API error, like _firecrawl_page."""
+    return _firecrawl_page(url, api_key)[1]
+
+
 # Firecrawl rewrites <iframe> into <div data-original-tag="iframe"> (keeping
 # src), so both shapes have to be recognised.
 _IFRAME_SELECTOR = 'iframe[src], [data-original-tag="iframe"][src]'

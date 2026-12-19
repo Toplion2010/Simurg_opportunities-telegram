@@ -138,7 +138,47 @@ def test_devpost_enrich_returns_unchanged_on_fetch_failure(monkeypatch):
         raise ConnectionError("boom")
 
     monkeypatch.setattr("sources.devpost.get", _raise)
+    monkeypatch.delenv("FIRECRAWL_API_KEY", raising=False)
     original = _bare_hackathon()
 
     enriched = DevpostSource().enrich(original)
     assert enriched == original
+
+
+def test_devpost_enrich_falls_back_to_firecrawl_on_403(fixture_response, monkeypatch):
+    """Regression: Devpost 403'd the Actions runner and the Nebius AI Builder
+    post went out with only a title, prize and deadline."""
+    from conftest import FakeResponse
+
+    monkeypatch.setattr("sources.devpost.get", lambda *a, **k: FakeResponse("Forbidden", 403))
+    monkeypatch.setenv("FIRECRAWL_API_KEY", "test-key")
+    rendered = fixture_response("devpost_detail.html").text
+    calls = []
+
+    def _fake_firecrawl(url, api_key):
+        calls.append((url, api_key))
+        return rendered
+
+    monkeypatch.setattr("pipeline.generic_enrich.firecrawl_raw_html", _fake_firecrawl)
+
+    enriched = DevpostSource().enrich(_bare_hackathon())
+
+    assert calls == [("https://test-hack.devpost.com/", "test-key")]
+    assert enriched.description.startswith("A problem-solving hackathon")
+    assert enriched.prize_breakdown[0] == "1st Prize: $500 of USDT"
+    assert enriched.eligibility.startswith("Students only")
+    assert enriched.deadline == date(2026, 9, 27)
+
+
+def test_devpost_enrich_unchanged_when_firecrawl_also_fails(monkeypatch):
+    from conftest import FakeResponse
+
+    def _firecrawl_down(url, api_key):
+        raise RuntimeError("Firecrawl API error 500")
+
+    monkeypatch.setattr("sources.devpost.get", lambda *a, **k: FakeResponse("Forbidden", 403))
+    monkeypatch.setenv("FIRECRAWL_API_KEY", "test-key")
+    monkeypatch.setattr("pipeline.generic_enrich.firecrawl_raw_html", _firecrawl_down)
+    original = _bare_hackathon()
+
+    assert DevpostSource().enrich(original) == original
