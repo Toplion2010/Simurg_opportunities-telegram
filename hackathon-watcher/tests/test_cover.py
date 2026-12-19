@@ -42,25 +42,22 @@ def test_small_or_logo_shaped_art_is_rejected(w, h, why):
     assert reason and why in reason
 
 
-def test_wide_art_that_would_be_stretched_is_rejected():
-    # 700x300 fills the card only by enlarging its 573 px-wide crop 2.1x.
-    assert "enlarged" in cover.art_rejection(700, 300)
-
-
-def test_cover_a_used_for_good_art(monkeypatch):
-    monkeypatch.setattr(cover, "_fetch_image", lambda url: Image.new("RGB", (1600, 900), "red"))
+def test_cover_a_is_the_art_as_is(monkeypatch):
+    """Own size and shape, no crop and no Simurg band: a portrait poster
+    stays a portrait."""
+    poster = Image.new("RGB", (1080, 1350), (250, 40, 40))
+    monkeypatch.setattr(cover, "_fetch_image", lambda url: poster)
+    monkeypatch.setattr(cover, "brand_image", lambda *a, **k: pytest.fail("branded"))
     jpeg, kind = cover.build_cover(_h(), date(2026, 12, 19))
     assert kind == "A"
-    assert _size(jpeg) == (WIDTH, HEIGHT)
+    assert _size(jpeg) == (1080, 1350)
 
 
-def test_portrait_art_is_shown_whole_not_cropped(monkeypatch):
-    poster = Image.new("RGB", (1080, 1350), (250, 250, 250))
-    composed = cover.compose_event_art(poster)
-    assert composed.size == (WIDTH, HEIGHT)
-    # The poster sits centred at full card height; the sides are backdrop.
-    assert composed.getpixel((WIDTH // 2, HEIGHT // 2))[0] > 240
-    assert composed.getpixel((10, HEIGHT // 2))[0] < 200
+def test_very_large_art_is_scaled_down_never_up(monkeypatch):
+    monkeypatch.setattr(cover, "_fetch_image", lambda url: Image.new("RGB", (4000, 2000), "red"))
+    jpeg, _ = cover.build_cover(_h())
+    assert _size(jpeg) == (2048, 1024)
+    assert cover.prepare_event_art(Image.new("RGB", (700, 400))).size == (700, 400)
 
 
 @pytest.mark.parametrize("fetched", [None, Image.new("RGB", (300, 300), "red")])

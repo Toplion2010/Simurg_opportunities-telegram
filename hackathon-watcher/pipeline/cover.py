@@ -1,17 +1,14 @@
 """Post covers without AI generation.
 
-  A  the event's own art, used only if it can fill the card without being
-     blown up: posts used to stretch Devpost's small listing thumbnail to
-     1200 px, which is what made covers blurry.
-     - wide art (aspect >= FILL_MIN_ASPECT) fills the card, center-cropped
-     - square/portrait art is shown whole on a blurred, darkened copy of
-       itself, so a poster's text is never cropped into a strip
+  A  the event's own art, posted as it is: its own size and shape, no crop,
+     no Simurg band. Used only if it is at least MIN_ART_WIDTH wide and not
+     logo-shaped. Posts used to stretch Devpost's small listing thumbnail to
+     1200 px, which is what made covers blurry; art is now never enlarged.
   C  nothing usable: the Simurg phoenix cover, with the format, organizer
-     and prize set in type. The title never goes on the image; it is in the
-     caption.
+     and prize set in type, and the Simurg band. The title never goes on the
+     image; it is in the caption.
 
-Both go through branding.brand_image() for the band and watermark, the same
-as before. Never raises: the worst case is cover C.
+Never raises: the worst case is cover C, then no cover at all.
 """
 
 from __future__ import annotations
@@ -22,7 +19,7 @@ from datetime import date
 from pathlib import Path
 
 import requests
-from PIL import Image, ImageDraw, ImageFilter, ImageOps
+from PIL import Image, ImageDraw, ImageFilter
 
 import config
 from pipeline.branding import HEIGHT, WIDTH, _font, _style_for, brand_image
@@ -34,12 +31,12 @@ logger = logging.getLogger(__name__)
 # Doc rule (5.1): event art must be at least this wide, and between these
 # aspect ratios; outside them it is usually a site logo, not event art. The
 # upper bound is 3.0 rather than 2.0 because event banners (Devfolio, MLH)
-# are commonly ~2.5:1 and fill this 1.91:1 card well.
+# are commonly ~2.5:1.
 MIN_ART_WIDTH = 600
 MIN_ASPECT, MAX_ASPECT = 0.5, 3.0
-# Beyond this enlargement a photo visibly softens on the card.
-MAX_UPSCALE = 1.5
-FILL_MIN_ASPECT = 1.5
+# Larger art is scaled down to this on its long side: Telegram recompresses
+# big photos anyway, and this keeps uploads small.
+MAX_ART_SIDE = 2048
 
 COVER_ART_PATH = Path(__file__).resolve().parent.parent / "assets" / "simurg_cover.jpg"
 BACKGROUND = (5, 6, 10)
@@ -47,8 +44,6 @@ TEXT = (242, 245, 248)
 MUTED = (159, 176, 195)
 # Height of the branding band brand_image() draws along the bottom.
 BAND_CLEARANCE = 110
-# Square/portrait art is shown whole in the area above the band.
-CONTAIN_HEIGHT = HEIGHT - 96
 
 
 # --- Cover A ------------------------------------------------------------
@@ -78,27 +73,15 @@ def art_rejection(width: int, height: int) -> str | None:
     aspect = width / height
     if not MIN_ASPECT <= aspect <= MAX_ASPECT:
         return f"aspect {aspect:.2f} looks like a logo, not event art"
-    if aspect >= FILL_MIN_ASPECT:
-        visible_width = min(width, height * WIDTH / HEIGHT)
-        upscale = WIDTH / visible_width
-    else:
-        upscale = CONTAIN_HEIGHT / height
-    if upscale > MAX_UPSCALE:
-        return f"would be enlarged {upscale:.1f}x ({width}x{height})"
     return None
 
 
-def compose_event_art(img: Image.Image) -> Image.Image:
-    if img.width / img.height >= FILL_MIN_ASPECT:
-        return ImageOps.fit(img, (WIDTH, HEIGHT), Image.LANCZOS)
-    backdrop = ImageOps.fit(img, (WIDTH, HEIGHT), Image.LANCZOS)
-    backdrop = backdrop.filter(ImageFilter.GaussianBlur(28))
-    backdrop = Image.blend(backdrop, Image.new("RGB", backdrop.size, BACKGROUND), 0.55)
-    # Kept above the branding band, where a poster's own title usually sits.
-    scale = min(CONTAIN_HEIGHT / img.height, WIDTH / img.width)
-    art = img.resize((round(img.width * scale), round(img.height * scale)), Image.LANCZOS)
-    backdrop.paste(art, ((WIDTH - art.width) // 2, (CONTAIN_HEIGHT - art.height) // 2))
-    return backdrop
+def prepare_event_art(img: Image.Image) -> Image.Image:
+    """The art unchanged, only scaled down if it is very large."""
+    if max(img.size) > MAX_ART_SIDE:
+        img = img.copy()
+        img.thumbnail((MAX_ART_SIDE, MAX_ART_SIDE), Image.LANCZOS)
+    return img
 
 
 # --- Cover C ------------------------------------------------------------
@@ -234,15 +217,15 @@ def event_art(h: Hackathon) -> Image.Image | None:
 
 def build_cover(h: Hackathon, checked_on: date | None = None,
                 handle: str | None = None) -> tuple[bytes | None, str]:
-    """(branded JPEG, cover type 'A' or 'C'), or (None, 'none') if even the
-    logo cover could not be drawn; the caller then posts text only."""
+    """(JPEG, cover type 'A' or 'C'), or (None, 'none') if even the logo
+    cover could not be drawn; the caller then posts text only."""
     checked_on = checked_on or date.today()
     art = event_art(h)
     if art is not None:
         try:
-            return brand_image(_jpeg(compose_event_art(art)), checked_on, handle), "A"
+            return _jpeg(prepare_event_art(art)), "A"
         except Exception:
-            logger.warning("cover: composing event art failed for %r", h.title, exc_info=True)
+            logger.warning("cover: encoding event art failed for %r", h.title, exc_info=True)
     try:
         cover = _jpeg(render_logo_cover(h, handle))
     except Exception:

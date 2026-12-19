@@ -17,11 +17,13 @@ and recorded in `seen.json` with a `skipped` field. `PRIZE_GATE_ENABLED` in
 `config.py` turns it off.
 
 **Covers** (`pipeline/cover.py`), no AI generation:
-- **A**: the event's own art, only if it is at least 600 px wide and would
-  not be enlarged more than 1.5x. Wide art fills the card; square and
-  portrait posters are shown whole on a blurred backdrop.
+- **A**: the event's own art, posted as it is (its own size and shape, no
+  crop, no Simurg band), if it is at least 600 px wide and not logo-shaped
+  (aspect 0.5 to 3.0). Never enlarged; very large art is scaled down to
+  2048 px.
 - **C**: otherwise, the Simurg phoenix cover (`assets/simurg_cover.jpg`) with
-  the format, organizer and prize. The title is never on the image.
+  the format, organizer and prize, and the Simurg band. The title is never
+  on the image.
 
 To check covers by eye, put a spec in `manual_posts/` (add `image_url` for
 cover A) and run `python manual_post.py <spec> --channel @simurg_hackathons
