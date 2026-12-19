@@ -182,3 +182,29 @@ def test_devpost_enrich_unchanged_when_firecrawl_also_fails(monkeypatch):
     original = _bare_hackathon()
 
     assert DevpostSource().enrich(original) == original
+
+
+def test_devpost_enrich_takes_full_size_share_image(monkeypatch):
+    from conftest import FakeResponse
+
+    html = """
+    <meta property="og:image" content="//d112y.cloudfront.net/challenge_photos/big.png">
+    <script type="application/ld+json" id="challenge-json-ld">
+    {"description": "A long enough description of the hackathon for the post.",
+     "endDate": "2026-09-27T03:00:00.000-04:00"}
+    </script>
+    """
+    monkeypatch.setattr("sources.devpost.get", lambda *a, **k: FakeResponse(html))
+    h = _bare_hackathon()
+    h.image_url = "https://d112y.cloudfront.net/challenge_thumbnails/medium_square.png"
+
+    enriched = DevpostSource().enrich(h)
+    assert enriched.image_url == "https://d112y.cloudfront.net/challenge_photos/big.png"
+
+
+def test_devpost_enrich_keeps_listing_image_without_share_image(fixture_response, monkeypatch):
+    monkeypatch.setattr("sources.devpost.get", lambda *a, **k: fixture_response("devpost_detail.html"))
+    h = _bare_hackathon()
+    h.image_url = "https://img.test/thumb.png"
+
+    assert DevpostSource().enrich(h).image_url == "https://img.test/thumb.png"

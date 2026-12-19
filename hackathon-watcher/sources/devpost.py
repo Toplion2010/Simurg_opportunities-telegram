@@ -200,6 +200,15 @@ def _extract_eligibility(soup: BeautifulSoup) -> str | None:
         return None
 
 
+def _extract_og_image(soup: BeautifulSoup) -> str | None:
+    """The challenge page's share image. The listing API only gives a small
+    square thumbnail, which looked blurry stretched across a cover; the share
+    image is the organizer's full-size art. pipeline/cover.py still checks
+    its real size before using it."""
+    tag = soup.find("meta", attrs={"property": "og:image"})
+    return _absolute_url((tag.get("content") or "").strip()) if tag else None
+
+
 def _extract_sponsors(soup: BeautifulSoup) -> list[str]:
     try:
         tiles = soup.select_one("#sponsor-tiles")
@@ -339,4 +348,5 @@ class DevpostSource(Source):
             required_tech=[],  # no reliable structured source on Devpost
             deadline=_extract_deadline(ld),
             sponsors=_extract_sponsors(soup),
+            image_url=_extract_og_image(soup) or hackathon.image_url,
         )

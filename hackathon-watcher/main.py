@@ -17,6 +17,7 @@ import config
 from pipeline.dedup import dedup, dedup_key, is_new
 from pipeline.enrich import enrich
 from pipeline.filters import apply_filters
+from pipeline.gate import check as gate_check
 from pipeline.links import registry_from_env
 from pipeline.normalize import canonicalize_url
 from pipeline.state import load as load_seen
@@ -185,11 +186,30 @@ def main() -> None:
         )
         logger.info("enriched: %d", len(new_items))
 
+    # No cash and no real-value prize -> not posted (pipeline/gate.py). Runs
+    # after enrichment because Devpost's prize breakdown only arrives there.
+    gated_out: list[tuple[Hackathon, str]] = []
+    if config.PRIZE_GATE_ENABLED:
+        kept = []
+        for h in new_items:
+            passed, reason = gate_check(h)
+            logger.info("gate: %s %r: %s", "pass" if passed else "skip", h.title, reason)
+            if passed:
+                kept.append(h)
+            else:
+                gated_out.append((h, reason))
+        new_items = kept
+        logger.info("gate: %d pass, %d skipped", len(new_items), len(gated_out))
+
     if args.dry_run:
         links.close()
         print(f"\n{len(new_items)} hackathon(s) would be posted:\n")
         for h in new_items:
             _print_hackathon(h)
+        if gated_out:
+            print(f"\n{len(gated_out)} skipped by the prize gate:\n")
+            for h, reason in gated_out:
+                print(f"- [{h.source}] {h.title}: {reason}")
         return
 
     token = os.environ.get("TELEGRAM_BOT_TOKEN")
@@ -211,6 +231,10 @@ def main() -> None:
 
     for h in posted:
         seen[dedup_key(h)] = _seen_entry(h)
+    # Recorded so they are not fetched and judged again every run; "skipped"
+    # keeps them apart from real posts when reading seen.json.
+    for h, reason in gated_out:
+        seen[dedup_key(h)] = {**_seen_entry(h), "skipped": reason}
     save_seen(prune_seen(seen))
 
 
