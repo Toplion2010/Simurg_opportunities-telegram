@@ -14,6 +14,7 @@ import sys
 from datetime import date
 
 import config
+from pipeline.cover import event_art
 from pipeline.dedup import dedup, dedup_key, is_new
 from pipeline.enrich import enrich
 from pipeline.filters import apply_filters
@@ -206,6 +207,11 @@ def main() -> None:
         print(f"\n{len(new_items)} hackathon(s) would be posted:\n")
         for h in new_items:
             _print_hackathon(h)
+            # Same check the real post makes (pipeline/cover.py), so a dry run
+            # shows which cover each post would get without sending anything.
+            art = event_art(h)
+            print(f"    cover: A, event art {art.width}x{art.height}" if art is not None
+                  else "    cover: C, Simurg logo cover")
         if gated_out:
             print(f"\n{len(gated_out)} skipped by the prize gate:\n")
             for h, reason in gated_out:
