@@ -113,12 +113,6 @@
     "title": "AI in Finance: Investing & Financial Decisions",
     "url": "https://ai-in-finance-investing.devpost.com"
   },
-  "ai lodge|2026-09-22": {
-    "ends_at": "2026-10-19",
-    "first_seen": "2026-09-22",
-    "title": "AI Lodge Hackathon 2026",
-    "url": "https://ai-lodge-hackathon-2026.devpost.com"
-  },
   "ai openbuild|2026-11-05": {
     "ends_at": "2026-12-10",
     "first_seen": "2026-11-05",
@@ -139,7 +133,7 @@
   },
   "algobharat regional|2026-03-19": {
     "ends_at": "2027-01-01",
-    "first_seen": "2026-12-15",
+    "first_seen": "2026-12-19",
     "title": "AlgoBharat Regional Hackathons",
     "url": "https://dorahacks.io/hackathon/algobharat-regional-hack/detail"
   },
@@ -172,6 +166,12 @@
     "first_seen": "2026-12-12",
     "title": "Anthropic x Microsoft x Durable Intelligence",
     "url": "https://dev.events/conferences/anthropic-x-microsoft-x-durable-intelligence-jcwdmlgo"
+  },
+  "apex online ai|None": {
+    "ends_at": "2026-12-26",
+    "first_seen": "2026-12-19",
+    "title": "APEX Online AI Hackathon 2026",
+    "url": "https://dev.events/conferences/apex-online-ai-hackathon-2026-4nn2t-a"
   },
   "apex online|2026-12-14": {
     "ends_at": "2026-12-14",
@@ -437,6 +437,12 @@
     "title": "BuildyourOwnWebsite",
     "url": "https://buildyourownwebsite.devpost.com"
   },
+  "bytex open source trading engine|2026-12-13": {
+    "ends_at": "2027-01-06",
+    "first_seen": "2026-12-19",
+    "title": "Bytex Open-Source Trading Engine Hackathon",
+    "url": "https://dorahacks.io/hackathon/bytex-trading-engine/detail"
+  },
   "california|2027-05-20": {
     "ends_at": "2027-05-21",
     "first_seen": "2026-12-12",
@@ -478,6 +484,12 @@
     "first_seen": "2026-11-10",
     "title": "checkpoint 1 — games for good",
     "url": "https://checkpointhacks.org"
+  },
+  "chiang mai|2027-05-20": {
+    "ends_at": "2027-05-21",
+    "first_seen": "2026-12-19",
+    "title": "Chiang Mai",
+    "url": "https://dev.events/hackathons/AS/TH/Chiang_Mai"
   },
   "civic|2026-11-12": {
     "ends_at": "2026-11-14",
@@ -544,6 +556,12 @@
     "first_seen": "2026-12-13",
     "title": "Codegeist 2026: Build with context. Ship with confidence.",
     "url": "https://dev.events/conferences/codegeist-2026-build-with-context-ship-with-confidence-ism-xmnh"
+  },
+  "codethecure winter advancing the future of oncology|2026-12-19": {
+    "ends_at": "2027-01-06",
+    "first_seen": "2026-12-19",
+    "title": "CodeTheCure Winter Hackathon: Advancing the Future of Oncology",
+    "url": "https://codethecure-winter-hackathon.devpost.com"
   },
   "codex x twitchcon|2026-10-23": {
     "ends_at": "2026-11-02",
@@ -771,6 +789,12 @@
     "first_seen": "2026-11-22",
     "title": "Engineering Without Limits",
     "url": "https://engineering-without-limits.devpost.com"
+  },
+  "ethchiangmai longevity|None": {
+    "ends_at": "2026-12-27",
+    "first_seen": "2026-12-19",
+    "title": "ETHChiangmai & Longevity Hackathon",
+    "url": "https://ethchiangmai.com"
   },
   "ethnohack|2026-11-02": {
     "ends_at": "2026-11-08",
@@ -1120,12 +1144,6 @@
     "title": "Health-a-thon 2026",
     "url": "https://healthathon.reskilll.com"
   },
-  "healthhack 48|2026-10-17": {
-    "ends_at": "2026-10-19",
-    "first_seen": "2026-10-17",
-    "title": "HEALTHHACK 48",
-    "url": "https://healthhack-48.devpost.com"
-  },
   "hefty hacks|2026-10-23": {
     "ends_at": "2026-10-31",
     "first_seen": "2026-08-23",
@@ -1161,12 +1179,6 @@
     "first_seen": "2026-10-22",
     "title": "Hybrid Micro Mouse Challenge ",
     "url": "https://hybrid-micro-mouse-challenge.devpost.com"
-  },
-  "hyperbloom october ui ux and web design|2026-10-01": {
-    "ends_at": "2026-10-19",
-    "first_seen": "2026-10-01",
-    "title": "Hyperbloom October- UI/UX and Web Design",
-    "url": "https://hyperbloom-october.devpost.com"
   },
   "i demo european tourism gamification|2026-11-27": {
     "ends_at": "2026-11-29",
@@ -1312,6 +1324,12 @@
     "title": "IT",
     "url": "https://dev.events/hackathons/it"
   },
+  "jaipur|2027-05-20": {
+    "ends_at": "2027-05-21",
+    "first_seen": "2026-12-19",
+    "title": "Jaipur",
+    "url": "https://dev.events/hackathons/AS/IN/Jaipur"
+  },
   "javascript|2027-05-20": {
     "ends_at": "2027-05-21",
     "first_seen": "2026-12-09",
@@ -1384,6 +1402,12 @@
     "title": "Life After Code",
     "url": "https://gitlab-transcend.devpost.com"
   },
+  "lnmhacks 9 0|2026-12-16": {
+    "ends_at": "2027-01-24",
+    "first_seen": "2026-12-19",
+    "title": "LNMHacks 9.0",
+    "url": "https://dorahacks.io/hackathon/lnmhacks9/detail"
+  },
   "london|2027-05-20": {
     "ends_at": "2027-05-21",
     "first_seen": "2026-12-13",
@@ -1401,6 +1425,12 @@
     "first_seen": "2026-09-23",
     "title": "MakeUC",
     "url": "https://makeuc.io"
+  },
+  "mannheim|2027-05-20": {
+    "ends_at": "2027-05-21",
+    "first_seen": "2026-12-19",
+    "title": "Mannheim",
+    "url": "https://dev.events/hackathons/EU/DE/Mannheim"
   },
   "mathematics for systems security|2026-10-16": {
     "ends_at": "2026-11-01",
@@ -1660,6 +1690,12 @@
     "title": "Ostad Presents YUNet AIgnite Buildathon 2026",
     "url": "https://yunet-aignite26.devpost.com"
   },
+  "ovo 48|2026-12-18": {
+    "ends_at": "2026-12-20",
+    "first_seen": "2026-12-19",
+    "title": "OVO Hack 48",
+    "url": "https://ovo-hack-48.devpost.com"
+  },
   "paypal ai|2026-10-01": {
     "ends_at": "2026-11-12",
     "first_seen": "2026-10-01",
@@ -1767,6 +1803,12 @@
     "first_seen": "2026-12-09",
     "title": "Python",
     "url": "https://dev.events/hackathons/python"
+  },
+  "q2 dataride|None": {
+    "ends_at": "2027-04-17",
+    "first_seen": "2026-12-19",
+    "title": "Q2 DataRide 2027",
+    "url": "https://mannheim.adfc.de/artikel/hackathon-2027"
   },
   "qloo agent|2026-09-30": {
     "ends_at": "2026-10-30",
@@ -1974,9 +2016,9 @@
   },
   "speed demon part ii golden gate grand prix|2027-01-29": {
     "ends_at": "2027-02-01",
-    "first_seen": "2026-12-15",
+    "first_seen": "2026-12-19",
     "title": "Speed Demon Part II: Golden Gate Grand Prix",
-    "url": "https://speeddemon.dev/2027"
+    "url": "https://dev.events/conferences/speed-demon-part-ii-golden-gate-grand-prix-fmrnqobq"
   },
   "sql|2027-05-20": {
     "ends_at": "2027-05-21",
@@ -1992,7 +2034,7 @@
   },
   "stellar hacks full orbit|2026-12-10": {
     "ends_at": "2026-12-30",
-    "first_seen": "2026-12-15",
+    "first_seen": "2026-12-19",
     "title": "Stellar Hacks: Full Orbit",
     "url": "https://dorahacks.io/hackathon/stellar-hacks-full-orbit/detail"
   },
@@ -2050,6 +2092,12 @@
     "title": "Syntax Hacks 2026",
     "url": "https://www.syntaxhacks.org"
   },
+  "syntax summit|2026-07-18": {
+    "ends_at": "2027-01-14",
+    "first_seen": "2026-12-19",
+    "title": "Syntax Summit",
+    "url": "https://syntax-summit.devpost.com"
+  },
   "são paulo|2026-12-16": {
     "ends_at": "2026-12-16",
     "first_seen": "2026-12-13",
@@ -2083,6 +2131,12 @@
   "teens in ai global ai techathon shape what s next|2027-01-18": {
     "ends_at": "2027-04-22",
     "first_seen": "2026-11-14",
+    "title": "Teens in AI Global AI Techathon 2027 - Shape What’s Next",
+    "url": "https://www.teensinai.com/global-ai-techathon"
+  },
+  "teens in ai global ai techathon shape what s next|None": {
+    "ends_at": "2027-04-22",
+    "first_seen": "2026-12-19",
     "title": "Teens in AI Global AI Techathon 2027 - Shape What’s Next",
     "url": "https://www.teensinai.com/global-ai-techathon"
   },
@@ -2127,6 +2181,12 @@
     "first_seen": "2026-12-09",
     "title": "Testing / QA",
     "url": "https://dev.events/hackathons/qa"
+  },
+  "thailand|2027-05-20": {
+    "ends_at": "2027-05-21",
+    "first_seen": "2026-12-19",
+    "title": "Thailand",
+    "url": "https://dev.events/hackathons/AS/TH"
   },
   "thanksgiving thank you|2026-11-27": {
     "ends_at": "2026-12-01",
