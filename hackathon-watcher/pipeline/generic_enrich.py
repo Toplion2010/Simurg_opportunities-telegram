@@ -47,7 +47,9 @@ from sources.http import get
 logger = logging.getLogger(__name__)
 
 _API_BASE = "https://generativelanguage.googleapis.com/v1beta/models"
-_FIRECRAWL_SCRAPE_URL = "https://api.firecrawl.dev/v1/scrape"
+# v2: Firecrawl removed /v1/scrape (410 ENDPOINT_REMOVED, seen Dec 2026). The
+# request fields and the data.markdown / data.rawHtml response are unchanged.
+_FIRECRAWL_SCRAPE_URL = "https://api.firecrawl.dev/v2/scrape"
 
 _LD_JSON_RE = re.compile(r'<script[^>]*type="application/ld\+json"[^>]*>(.*?)</script>', re.S)
 _PRIZE_NEAR_WORD_RE = re.compile(

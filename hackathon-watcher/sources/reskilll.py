@@ -14,6 +14,7 @@ from __future__ import annotations
 import logging
 import re
 from datetime import date
+from urllib.parse import parse_qs, urljoin, urlsplit
 
 from bs4 import BeautifulSoup
 
@@ -23,6 +24,21 @@ from sources.http import get
 logger = logging.getLogger(__name__)
 
 DISCOVER_URL = "https://reskilll.com/discover"
+
+
+def _image_url(src: str | None) -> str | None:
+    """Absolute URL of the card's original image. Cards now point at Next.js's
+    image proxy ("/_next/image?url=%2Fimages%2F...webp&w=3840"), a relative
+    path that could not be fetched at all; the original file is its `url`
+    parameter."""
+    if not src:
+        return None
+    parsed = urlsplit(src)
+    if parsed.path.endswith("/_next/image"):
+        inner = parse_qs(parsed.query).get("url", [None])[0]
+        if inner:
+            src = inner
+    return urljoin(DISCOVER_URL, src)
 
 _MONTHS = {
     "jan": 1, "feb": 2, "mar": 3, "apr": 4, "may": 5, "jun": 6,
@@ -137,7 +153,7 @@ class ReskilllSource(Source):
             ]
 
             cover_img = card.select_one('img[data-nimg="fill"]')
-            image_url = cover_img.get("src") if cover_img else None
+            image_url = _image_url(cover_img.get("src")) if cover_img else None
 
             organizer_span = card.select_one("div.flex.items-center.gap-2 span.truncate")
             organizer = organizer_span.get_text(strip=True) if organizer_span else None

@@ -36,3 +36,13 @@ def test_reskilll_returns_empty_when_cards_missing(monkeypatch):
 
     monkeypatch.setattr("sources.reskilll.get", lambda *a, **k: FakeResponse("<html><body>nope</body></html>"))
     assert ReskilllSource().fetch() == []
+
+
+def test_next_image_proxy_src_resolves_to_the_original_file():
+    from sources.reskilll import _image_url
+
+    src = "/_next/image?url=%2Fimages%2Fhackathons%2Fcards%2Fiqoo-builders-cup-2026.webp&w=3840&q=75"
+    assert _image_url(src) == "https://reskilll.com/images/hackathons/cards/iqoo-builders-cup-2026.webp"
+    assert _image_url("/uploads/a.png") == "https://reskilll.com/uploads/a.png"
+    assert _image_url("https://content.reskilll.com/x.png") == "https://content.reskilll.com/x.png"
+    assert _image_url(None) is None
