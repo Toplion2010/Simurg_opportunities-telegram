@@ -185,6 +185,13 @@
     "title": "AQX Sports Analytics Data Bowl 4.0",
     "url": "https://aqxanalyticsfour.devpost.com"
   },
+  "aqx sports analytics data bowl 5 0|2026-12-20": {
+    "ends_at": "2027-01-05",
+    "first_seen": "2026-12-20",
+    "skipped": "no cash or real-value prize: $0",
+    "title": "AQX Sports Analytics Data Bowl 5.0",
+    "url": "https://aqxanalyticsfive.devpost.com"
+  },
   "ar vr xr|2027-05-20": {
     "ends_at": "2027-05-21",
     "first_seen": "2026-12-07",
@@ -1431,6 +1438,12 @@
     "first_seen": "2026-12-19",
     "title": "Mannheim",
     "url": "https://dev.events/hackathons/EU/DE/Mannheim"
+  },
+  "mas|2026-12-29": {
+    "ends_at": "2026-12-30",
+    "first_seen": "2026-12-20",
+    "title": "hack-mas",
+    "url": "https://hack-mas.devfolio.co"
   },
   "mathematics for systems security|2026-10-16": {
     "ends_at": "2026-11-01",
