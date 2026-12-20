@@ -200,26 +200,39 @@ class OpportunitySender:
         university = self._settings.DEST_CHANNEL_ID_UNIVERSITY
         return bool(targets) and all(chat_id == university for chat_id in targets)
 
-    async def _send_card(self, opp: Opportunity, bot: Bot, targets: list[int], banner: str):
-        """Render one card and send it, with `banner` + the post text, to every
-        target. Returns (PublishResult, first successfully sent message).
+    async def _cover(self, opp: Opportunity) -> bytes:
+        """The image for this post, made ONCE and reused for every target.
 
-        Each target gets its own copy of the card branded with that channel's
-        wordmark/@handle, and a caption ending in the matching attribution
+        SIMURG_NEW_POSTS: the source's own photo, else a link's preview image,
+        else the phoenix (never fails). Otherwise the Gemini + Playwright card,
+        which is expensive and non-deterministic per call."""
+        if self._settings.SIMURG_NEW_POSTS:
+            from src.publisher.source_cover import source_cover
+
+            img_bytes, origin = await source_cover(opp, self._telethon_clients)
+            logger.info("cover_chosen", opp_id=opp.id, origin=origin)
+            return img_bytes
+        try:
+            from src.publisher.image_gen import generate_card
+            return await generate_card(opp)
+        except Exception as e:
+            logger.exception("publish_failed", opp_id=opp.id, error=str(e))
+            raise PublishError(f"Failed to render card for opportunity {opp.id}: {e}") from e
+
+    async def _send_card(self, opp: Opportunity, bot: Bot, targets: list[int], banner: str):
+        """Make one image (see _cover) and send it, with `banner` + the post text,
+        to every target. Returns (PublishResult, first successfully sent message).
+
+        With the generated card, each target gets its own copy branded with
+        that channel's wordmark/@handle (source covers go out as they are);
+        every caption ends in the matching attribution
         footer ("✓ Checked by Simurg · <date>" + @handle)."""
         checked_on = date.today()
 
         if self._text_only(targets):
             return await self._send_text(opp, bot, targets, banner, checked_on)
 
-        # Generate the card ONCE — Gemini + Playwright render is expensive and
-        # non-deterministic per call, so a "both" post must reuse one image.
-        try:
-            from src.publisher.image_gen import generate_card
-            img_bytes = await generate_card(opp)
-        except Exception as e:
-            logger.exception("publish_failed", opp_id=opp.id, error=str(e))
-            raise PublishError(f"Failed to render card for opportunity {opp.id}: {e}") from e
+        img_bytes = await self._cover(opp)
 
         result = PublishResult()
         first_sent = None
@@ -239,7 +252,9 @@ class OpportunitySender:
             if overlong:
                 photo_caption = banner + f"<b>✨ {opp.title or 'Opportunity'}</b>" + footer
             try:
-                card = self._branded(img_bytes, chat_id, checked_on)
+                card = img_bytes if self._settings.SIMURG_NEW_POSTS else self._branded(
+                    img_bytes, chat_id, checked_on
+                )
                 photo = BufferedInputFile(card, filename="card.jpg")
                 sent = await bot.send_photo(
                     chat_id=chat_id,

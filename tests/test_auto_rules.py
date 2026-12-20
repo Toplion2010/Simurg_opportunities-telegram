@@ -184,7 +184,7 @@ def test_reminder_is_a_new_image_with_banner_and_keeps_the_original_reference(mo
     settings = Settings(
         BOT_TOKEN="x", TELETHON_API_ID=1, TELETHON_API_HASH="x",
         DEST_CHANNEL_ID_SCHOOL=-1001, DEST_CHANNEL_ID_UNIVERSITY=-1002,
-        DATABASE_URL="postgresql+asyncpg://u:p@h/db",
+        DATABASE_URL="postgresql+asyncpg://u:p@h/db", SIMURG_NEW_POSTS=False,
     )
     opp = make_opp(title="Global Hackathon", category=Category.Scholarship)
     bot = FakeBot()
