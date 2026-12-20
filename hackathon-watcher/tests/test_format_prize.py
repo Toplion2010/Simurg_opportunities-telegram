@@ -101,3 +101,27 @@ def test_free_form_multi_prize_text_gets_no_suffix():
 def test_unknown_currency_code_gets_no_suffix_no_crash():
     result = summarize_prize([], "CHF 1,000")
     assert result == "CHF 1,000"
+
+
+import pytest  # noqa: E402
+
+
+@pytest.mark.parametrize("text, expected", [
+    # Regression: Health-a-thon 2026 posted as "₹54,00,000+" with no dollars.
+    ("₹54,00,000+", "₹54,00,000+ (~$64,800)"),
+    ("€2,400 in prizes", "€2,400 in prizes (~$2,592)"),
+    ("500 000 ₸", "500 000 ₸ (~$1,042)"),
+    ("1 000 000 тенге", "1 000 000 тенге (~$2,083)"),
+    ("₽300 000", "₽300 000 (~$3,333)"),
+])
+def test_single_foreign_amount_gets_a_dollar_estimate(text, expected):
+    assert summarize_prize([], text) == expected
+
+
+@pytest.mark.parametrize("text", [
+    "$50,000",                          # already dollars
+    "1st ₹1,00,000, 2nd ₹50,000",       # two amounts: which one?
+    "₹40,00,000 (~$48,000)",            # already converted
+])
+def test_no_estimate_when_dollars_or_ambiguous(text):
+    assert summarize_prize([], text) == text

@@ -10,10 +10,18 @@ import re
 
 logger = logging.getLogger(__name__)
 
+_CODES = r"USD|EUR|GBP|INR|CAD|AUD|KZT|RUB"
+# "1,000,000" or "1.5", and also "1 000 000": tenge and rubles are written
+# with spaced thousands.
+_AMOUNT = r"\d{1,3}(?:[ \u00a0]\d{3})+(?!\d)|[\d,]+(?:\.\d+)?"
 _MONEY_RE = re.compile(
-    r"(?:(?P<sym>[$€£₹])|(?P<code1>USD|EUR|GBP|INR|CAD|AUD)\b)\s*(?P<amt1>[\d,]+(?:\.\d+)?)"
-    r"|(?P<amt2>[\d,]+(?:\.\d+)?)\s*(?P<code2>USD|EUR|GBP|INR|CAD|AUD)\b"
+    rf"(?:(?P<sym>[$€£₹₸₽])|(?P<code1>{_CODES})\b)\s*(?P<amt1>{_AMOUNT})"
+    rf"|(?P<amt2>[\d,]+(?:\.\d+)?)\s*(?P<code2>{_CODES})\b"
+    # "500 000 ₸", "1 000 000 тенге": the sign or word after the number.
+    rf"|(?P<amt3>{_AMOUNT})\s*(?P<sym3>[₸₽]|тенге|тг\b|руб)",
+    re.IGNORECASE,
 )
+_WORD_CURRENCY = {"тенге": "KZT", "тг": "KZT", "руб": "RUB"}
 
 # Static, approximate rates — not a live FX feed (no new paid dependency).
 # Good enough for a rough "(~$X)" hint on a prize figure, not for anything
@@ -25,6 +33,9 @@ _USD_RATES: dict[str, float] = {
     "₹": 0.012, "INR": 0.012,
     "CAD": 0.73,
     "AUD": 0.66,
+    # Same rough rates as src/core/prize.py.
+    "₸": 1 / 480, "KZT": 1 / 480,
+    "₽": 1 / 90, "RUB": 1 / 90,
 }
 
 
@@ -38,37 +49,39 @@ def _usd_estimate(currency: str, amount: float) -> str | None:
 
 
 def _with_usd_suffix(text: str) -> str:
-    """Appends a '(~$X)' hint only when `text` IS a bare money value (e.g.
-    '₹40,00,000') — never for free-form text with a number embedded in a
-    sentence, where guessing which figure to convert would be misleading."""
+    """Appends a '(~$X)' hint when `text` holds exactly one money amount and
+    it is not in dollars: '₹54,00,000+' -> '₹54,00,000+ (~$64,800)'. Text
+    with several amounts gets none, since guessing which one to convert
+    would be misleading."""
     try:
-        stripped = text.strip()
-        match = _MONEY_RE.search(stripped)
-        if not match:
+        matches = list(_MONEY_RE.finditer(text))
+        if len(matches) != 1 or "(~$" in text:
             return text
-        remainder = (stripped[: match.start()] + stripped[match.end() :]).strip()
-        if remainder:
-            return text
-        money = _parse_money(stripped)
+        money = money_from_match(matches[0])
         if not money:
             return text
         currency, amount = money
         usd = _usd_estimate(currency, amount)
-        return f"{text} ({usd})" if usd else text
+        return f"{text.strip()} ({usd})" if usd else text
     except Exception:
         return text
 
 
-def _parse_money(text: str) -> tuple[str, float] | None:
-    match = _MONEY_RE.search(text)
-    if not match:
-        return None
-    currency = match.group("sym") or match.group("code1") or match.group("code2")
-    amount_str = match.group("amt1") or match.group("amt2")
+def money_from_match(match: re.Match) -> tuple[str, float] | None:
+    """(currency, amount) for one _MONEY_RE match."""
+    currency = (match.group("sym") or match.group("code1") or match.group("code2")
+                or match.group("sym3"))
+    currency = _WORD_CURRENCY.get(currency.lower(), currency).upper()
+    amount_str = match.group("amt1") or match.group("amt2") or match.group("amt3")
     try:
-        return currency, float(amount_str.replace(",", ""))
+        return currency, float(re.sub(r"[,\s\u00a0]", "", amount_str))
     except ValueError:
         return None
+
+
+def _parse_money(text: str) -> tuple[str, float] | None:
+    match = _MONEY_RE.search(text)
+    return money_from_match(match) if match else None
 
 
 def _format_amount(amount: float) -> str:

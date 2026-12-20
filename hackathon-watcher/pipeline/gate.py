@@ -19,7 +19,7 @@ from __future__ import annotations
 
 import re
 
-from pipeline.format_prize import _MONEY_RE, _USD_RATES
+from pipeline.format_prize import _MONEY_RE, _USD_RATES, money_from_match
 from sources.base import Hackathon
 
 CREDITS_MIN_USD = 500
@@ -39,13 +39,10 @@ def _money_amounts_usd(text: str) -> list[float]:
     counted at face value; only "> 0" matters for cash)."""
     amounts = []
     for match in _MONEY_RE.finditer(text):
-        currency = match.group("sym") or match.group("code1") or match.group("code2")
-        raw = match.group("amt1") or match.group("amt2")
-        try:
-            value = float(raw.replace(",", ""))
-        except ValueError:
-            continue
-        amounts.append(value * _USD_RATES.get(currency.upper(), 1.0))
+        money = money_from_match(match)
+        if money:
+            currency, value = money
+            amounts.append(value * _USD_RATES.get(currency.upper(), 1.0))
     return amounts
 
 
