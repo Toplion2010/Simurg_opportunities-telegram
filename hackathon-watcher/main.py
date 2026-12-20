@@ -134,10 +134,18 @@ def main() -> None:
         help="skip the generic AI-assisted enrichment fallback (used for sources "
              "without their own enrich()), even if GEMINI_API_KEY is set",
     )
+    parser.add_argument(
+        "--match", metavar="TEXT",
+        help="keep only hackathons whose title contains TEXT (case-insensitive); "
+             "with -f, re-posts exactly that one",
+    )
     args = parser.parse_args()
 
     fetched = fetch_all(args.resources, args.limit)
     logger.info("fetched: %d", len(fetched))
+    if args.match:
+        fetched = [h for h in fetched if args.match.lower() in (h.title or "").lower()]
+        logger.info("matching %r: %d", args.match, len(fetched))
 
     deduped = dedup(fetched)
     logger.info("deduped: %d", len(deduped))

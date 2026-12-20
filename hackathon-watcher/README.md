@@ -116,6 +116,7 @@ python main.py [options]
     --seed                      populate seen.json without posting
     --no-enrich                 skip the detail-page enrichment step
     --no-image-gen              skip Gemini fallback image generation
+    --match TEXT                only titles containing TEXT (with -f: re-post one)
 ```
 
 Examples:
