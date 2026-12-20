@@ -14,9 +14,8 @@ def _no_reactions(monkeypatch):
     """send_hackathon reacts to whatever it just posted (pipeline/reactions.py)
     -- irrelevant to these tests and would otherwise fire a real HTTP request."""
     monkeypatch.setattr("pipeline.telegram.react", lambda *a, **k: None)
-    # Real-photo fallback now fetches the photo to brand it; keep tests offline
-    # (None = "couldn't fetch", so the old send-by-URL path is exercised).
-    monkeypatch.setattr("pipeline.telegram.fetch_and_brand_photo", lambda *a, **k: None)
+    # The cover is built offline from a stub here; pipeline/cover.py has its own tests.
+    monkeypatch.setattr("pipeline.telegram.build_cover", lambda *a, **k: (b"cover", "C"))
 
 
 def _h(**overrides) -> Hackathon:
@@ -227,68 +226,55 @@ def test_photo_caption_default_is_1024_and_message_default_is_4096():
     assert caption.endswith("@simurg_hackathons")
 
 
-# --- send_hackathon: generation always attempted, even with a real photo --
+# --- send_hackathon: cover, then text ------------------------------------
 
-def test_send_hackathon_tries_generation_before_real_photo(monkeypatch):
-    h = _h(image_url="https://example.com/real-cover.png")
-    monkeypatch.setattr(config, "IMAGE_GEN_ENABLED", True)
-    monkeypatch.setattr("pipeline.telegram.generate_image", lambda h, key: b"generated-bytes")
-
-    calls = []
+def test_send_hackathon_posts_the_cover_without_ai_by_default(monkeypatch):
+    called = []
+    monkeypatch.setattr("pipeline.telegram.generate_image", lambda h, key: called.append(1))
+    sent = []
     monkeypatch.setattr(
         "pipeline.telegram.send_photo_bytes",
-        lambda token, chat_id, data, caption: calls.append(("generated", data)) or True,
-    )
-    monkeypatch.setattr(
-        "pipeline.telegram.send_photo",
-        lambda token, chat_id, url, caption: calls.append(("real", url)) or True,
+        lambda token, chat_id, data, caption: sent.append(data) or 7,
     )
 
-    assert send_hackathon("tok", "chat", h, gemini_api_key="key") is True
-    assert calls == [("generated", b"generated-bytes")]
+    assert send_hackathon("tok", "chat", _h(image_url="https://e.com/a.png"), gemini_api_key="key")
+    assert called == []  # IMAGE_GEN_ENABLED is off
+    assert sent == [b"cover"]
 
 
-def test_send_hackathon_falls_back_to_real_photo_when_generation_fails(monkeypatch):
-    h = _h(image_url="https://example.com/real-cover.png")
-    monkeypatch.setattr(config, "IMAGE_GEN_ENABLED", True)
-    monkeypatch.setattr("pipeline.telegram.generate_image", lambda h, key: None)
-
-    calls = []
-    monkeypatch.setattr(
-        "pipeline.telegram.send_photo",
-        lambda token, chat_id, url, caption: calls.append(("real", url)) or True,
-    )
-
-    assert send_hackathon("tok", "chat", h, gemini_api_key="key") is True
-    assert calls == [("real", "https://example.com/real-cover.png")]
-
-
-def test_send_hackathon_falls_back_to_text_when_generation_and_photo_both_fail(monkeypatch):
-    h = _h(image_url="https://example.com/real-cover.png")
-    monkeypatch.setattr(config, "IMAGE_GEN_ENABLED", True)
-    monkeypatch.setattr("pipeline.telegram.generate_image", lambda h, key: None)
-    monkeypatch.setattr("pipeline.telegram.send_photo", lambda *a, **k: None)
-
-    calls = []
+def test_send_hackathon_falls_back_to_text_when_cover_fails_to_send(monkeypatch):
+    monkeypatch.setattr("pipeline.telegram.send_photo_bytes", lambda *a, **k: None)
+    texts = []
     monkeypatch.setattr(
         "pipeline.telegram.send_message_returning_id",
-        lambda token, chat_id, text: calls.append(text) or 1,
+        lambda token, chat_id, text: texts.append(text) or 1,
     )
 
-    assert send_hackathon("tok", "chat", h, gemini_api_key="key") is True
-    assert len(calls) == 1
+    assert send_hackathon("tok", "chat", _h()) is True
+    assert len(texts) == 1
 
 
-def test_send_hackathon_skips_generation_without_api_key(monkeypatch):
-    h = _h(image_url="https://example.com/real-cover.png")
-    called = []
+def test_send_hackathon_text_only_when_no_cover_could_be_built(monkeypatch):
+    monkeypatch.setattr("pipeline.telegram.build_cover", lambda *a, **k: (None, "none"))
+    photos = []
+    monkeypatch.setattr("pipeline.telegram.send_photo_bytes", lambda *a, **k: photos.append(1))
+    monkeypatch.setattr("pipeline.telegram.send_message_returning_id", lambda *a, **k: 1)
+
+    assert send_hackathon("tok", "chat", _h()) is True
+    assert photos == []
+
+
+def test_send_hackathon_uses_ai_art_only_when_re_enabled(monkeypatch):
+    monkeypatch.setattr(config, "IMAGE_GEN_ENABLED", True)
+    monkeypatch.setattr("pipeline.telegram.generate_image", lambda h, key: None)
+    sent = []
     monkeypatch.setattr(
-        "pipeline.telegram.generate_image", lambda h, key: called.append(1)
+        "pipeline.telegram.send_photo_bytes",
+        lambda token, chat_id, data, caption: sent.append(data) or 1,
     )
-    monkeypatch.setattr("pipeline.telegram.send_photo", lambda *a, **k: True)
 
-    assert send_hackathon("tok", "chat", h, gemini_api_key=None) is True
-    assert called == []
+    assert send_hackathon("tok", "chat", _h(), gemini_api_key="key") is True
+    assert sent == [b"cover"]  # generation failed -> cover, not a stretched thumbnail
 
 
 # --- links line -----------------------------------------------------------
@@ -361,7 +347,7 @@ def test_send_hackathon_brands_generated_image_and_uses_branded_link(monkeypatch
     seen = {}
     monkeypatch.setattr(config, "IMAGE_GEN_ENABLED", True)
     monkeypatch.setattr("pipeline.telegram.generate_image", lambda h, key: b"raw")
-    monkeypatch.setattr("pipeline.telegram.brand_image", lambda b, d: b"branded:" + b)
+    monkeypatch.setattr("pipeline.telegram.brand_image", lambda b, d, *a, **k: b"branded:" + b)
 
     def fake_send(token, chat, photo, caption):
         seen["photo"], seen["caption"] = photo, caption

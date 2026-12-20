@@ -15,6 +15,10 @@ on:
         description: "Max seconds to spend draining (it stops early once empty)"
         required: false
         default: "120"
+      cover_test:
+        description: "Test source covers instead of draining: a number approves and publishes that many pending posts that have a source photo; 'dry' only lists them. Leave empty for a normal run."
+        required: false
+        default: ""
 
 # Shared with batch.yml: only one job may hold the Telegram connection at a
 # time, otherwise concurrent getUpdates calls 409 and two publishers could
@@ -74,4 +78,10 @@ jobs:
           # regardless, so this is only ever an upper bound.
           SIMURG_APPROVAL_WINDOW_SECONDS: ${{ inputs.window_seconds }}
           SIMURG_MEDIA_DIR: ${{ runner.temp }}/simurg_media
-        run: python -m scripts.drain_and_publish
+          COVER_TEST: ${{ inputs.cover_test }}
+        run: |
+          if [ -n "$COVER_TEST" ]; then
+            python -m scripts.cover_test "$COVER_TEST"
+          else
+            python -m scripts.drain_and_publish
+          fi

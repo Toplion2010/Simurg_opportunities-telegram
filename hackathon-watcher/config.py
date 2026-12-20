@@ -33,6 +33,8 @@ EXCLUDE_THEMES: list[str] = []
 INCLUDE_THEMES: list[str] = []
 
 # --- Posting ---
+# pipeline/gate.py: no cash and no real-value prize -> not posted.
+PRIZE_GATE_ENABLED: bool = True
 MAX_POSTS_PER_RUN: int = 15
 POST_SLEEP_SECONDS: float = 1.5
 
@@ -69,7 +71,10 @@ ENRICH_SLEEP_SECONDS: float = 1.0  # between detail fetches
 # GEMINI_API_KEY secret and model family as Simurg's own opportunity-card
 # generator (src/publisher/live_background.py) — read from the environment
 # in main.py, not stored here, matching TELEGRAM_BOT_TOKEN's convention.
-IMAGE_GEN_ENABLED: bool = True
+# Off: covers are the event's own art or the Simurg logo cover
+# (pipeline/cover.py), never AI-generated. The Gemini key ran out of quota on
+# most runs anyway, and the fallback then stretched small thumbnails.
+IMAGE_GEN_ENABLED: bool = False
 # Cheapest image model first ($0.0336/image vs $0.039 for 2.5-flash-image), and
 # gemini-3-pro-image dropped from the chain entirely — at $0.134-$0.24/image it
 # costs 3.4-6x the primary for a background nobody reads closely.

@@ -194,6 +194,11 @@ class Settings(BaseSettings):
     SIMURG_HANDLE_UNIVERSITY: str = "@Simurg_Opportunities_University"
     SIMURG_HANDLE_HACKATHON: str = "@simurg_hackathons"
     ENABLE_CARD_BRANDING: bool = True
+    # Post covers come from the source (its Telegram photo, else a link's
+    # preview image, else the plain phoenix) instead of the Gemini/Playwright
+    # card, and go out unbranded. See src/publisher/source_cover.py.
+    # Set SIMURG_NEW_POSTS=0 to bring the generated card back.
+    SIMURG_NEW_POSTS: bool = True
 
     # Feature flags
     ENABLE_EMBEDDING_DEDUP: bool = False
