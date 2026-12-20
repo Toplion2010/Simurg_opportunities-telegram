@@ -802,12 +802,6 @@
     "title": "EthnoHack",
     "url": "https://ethnohack2026.devpost.com"
   },
-  "eurekadev|2026-09-27": {
-    "ends_at": "2026-10-20",
-    "first_seen": "2026-09-27",
-    "title": "EurekaDev 2026",
-    "url": "https://eurekadev.devpost.com"
-  },
   "europe|2027-05-20": {
     "ends_at": "2027-05-21",
     "first_seen": "2026-12-07",
@@ -1137,6 +1131,12 @@
     "first_seen": "2026-11-19",
     "title": "Heads Up Hackathon: build apps for Even G2 smart glasses",
     "url": "https://dorahacks.io/hackathon/even-realities/detail"
+  },
+  "health a thon|2026-08-01": {
+    "ends_at": "2026-11-28",
+    "first_seen": "2026-12-20",
+    "title": "Health-a-thon 2026",
+    "url": "https://healthathon.reskilll.com"
   },
   "health a thon|None": {
     "ends_at": null,
