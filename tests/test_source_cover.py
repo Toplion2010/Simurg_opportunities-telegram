@@ -256,3 +256,21 @@ def test_flag_off_keeps_generated_card(monkeypatch):
     sender = OpportunitySender(make_settings(SIMURG_NEW_POSTS=False))
     asyncio.run(sender._send_card(_opp(), FakeBot(), [SCHOOL], ""))
     assert calls == ["render"]
+
+
+def test_page_images_og_first_then_page_pictures():
+    html = """<meta property="og:image" content="/og.jpg">
+      <img src="/assets/logo.png"><img src="/icons/a.svg"><img width="40" src="/small.jpg">
+      <img srcset="/p-480.jpg 480w, /p-1200.jpg 1200w" src="/p.jpg">
+      <img data-src="/lazy.jpg" src="data:image/gif;base64,xx">
+      <img src="/x1.jpg"><img src="/x2.jpg">"""
+    assert sc.page_images(html, "https://site.org/a/b") == [
+        "https://site.org/og.jpg", "https://site.org/p-1200.jpg",
+        "https://site.org/lazy.jpg", "https://site.org/x1.jpg",
+    ]
+
+
+def test_page_images_without_og_image():
+    html = '<img class="site-logo" src="/brand.png"><img alt="Programme poster" src="poster.jpg">'
+    assert sc.page_images(html, "https://uni.edu/apply/") == ["https://uni.edu/apply/poster.jpg"]
+    assert sc.page_images("<p>text only</p>", "https://a") == []

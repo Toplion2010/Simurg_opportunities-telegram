@@ -44,6 +44,15 @@ _TME_POST = re.compile(r"^https?://t\.me/(?:c/(?P<cid>-?\d+)|(?P<user>[A-Za-z0-9
 _META_TAG = re.compile(r"<meta\b[^>]*>", re.IGNORECASE)
 _META_ATTR = re.compile(r"""(\w[\w:-]*)\s*=\s*("([^"]*)"|'([^']*)')""")
 _IMAGE_KEYS = ("og:image", "og:image:url", "og:image:secure_url", "twitter:image", "twitter:image:src")
+_IMG_TAG = re.compile(r"<img\b[^>]*>", re.IGNORECASE)
+# File names / alt text / classes that mean "not the event's picture".
+_SKIP_IMG = re.compile(
+    r"logo|icon|favicon|avatar|sprite|emoji|badge|flag|spinner|loader|pixel|spacer|"
+    r"placeholder|\.svg(\?|$)|\.gif(\?|$)",
+    re.IGNORECASE,
+)
+MAX_PAGE_IMAGES = 3  # <img> downloads per page, to keep a publish run short
+MIN_IMG_ATTR = 300  # an <img> the page itself sizes smaller than this is decoration
 _USER_AGENT = "Mozilla/5.0 (compatible; SimurgBot/1.0; +https://t.me/simurg_opportunities)"
 
 
@@ -191,6 +200,54 @@ def meta_image(html: str, page_url: str) -> str | None:
     return None
 
 
+def page_images(html: str, page_url: str) -> list[str]:
+    """Images worth trying from one page, best first: the og:image, then up
+    to MAX_PAGE_IMAGES of the page's own <img> pictures for pages without
+    one (many university and company sites). Logos, icons and anything the
+    page itself sizes under MIN_IMG_ATTR px are left out; the size check in
+    usable() catches what slips through."""
+    out: list[str] = []
+    og = meta_image(html, page_url)
+    if og:
+        out.append(og)
+    body: list[str] = []
+    for tag in _IMG_TAG.findall(html):
+        attrs = {m[0].lower(): (m[2] or m[3]) for m in _META_ATTR.findall(tag)}
+        src = _largest_srcset(attrs.get("srcset") or attrs.get("data-srcset")) or (
+            attrs.get("data-src") or attrs.get("data-lazy-src") or attrs.get("src") or ""
+        ).strip()
+        if not src or src.startswith("data:"):
+            continue
+        if _SKIP_IMG.search(src) or _SKIP_IMG.search(attrs.get("alt", "") + " " + attrs.get("class", "")):
+            continue
+        if any(_px(attrs.get(k)) < MIN_IMG_ATTR for k in ("width", "height") if attrs.get(k)):
+            continue
+        url = urljoin(page_url, src)
+        if url not in out and url not in body:
+            body.append(url)
+        if len(body) >= MAX_PAGE_IMAGES:
+            break
+    return out + body
+
+
+def _largest_srcset(srcset: str | None) -> str | None:
+    """The widest entry of a srcset ("a.jpg 480w, b.jpg 1200w")."""
+    best, best_w = None, -1
+    for part in (srcset or "").split(","):
+        bits = part.split()
+        if not bits:
+            continue
+        width = _px(bits[1][:-1]) if len(bits) > 1 and bits[1].endswith("w") else 0
+        if width > best_w:
+            best, best_w = bits[0], width
+    return best
+
+
+def _px(value: str | None) -> int:
+    m = re.match(r"\s*(\d+)", value or "")
+    return int(m[1]) if m else 0
+
+
 async def _get(client, url: str) -> bytes | None:
     async with client.stream("GET", url) as resp:
         if resp.status_code != 200:
@@ -207,7 +264,8 @@ async def _get(client, url: str) -> bytes | None:
 
 
 async def link_image(links: list[str]) -> bytes | None:
-    """The first usable preview image among `links`."""
+    """The first usable image among `links`: each page's og:image first,
+    then a few of its own <img> pictures (see page_images)."""
     if not links:
         logger.info("cover_link_skipped", reason="no usable links")
         return None
@@ -219,14 +277,16 @@ async def link_image(links: list[str]) -> bytes | None:
         for link in links:
             try:
                 page = await _get(client, link)
-                image_url = meta_image(page.decode("utf-8", "replace"), link) if page else None
-                if not image_url:
-                    if page:
-                        logger.info("cover_link_skipped", reason="page has no og:image", link=link)
+                if not page:
                     continue
-                cover = usable(await _get(client, image_url), image_url)
-                if cover:
-                    return cover
+                candidates = page_images(page.decode("utf-8", "replace"), link)
+                if not candidates:
+                    logger.info("cover_link_skipped", reason="page has no images", link=link)
+                    continue
+                for image_url in candidates:
+                    cover = usable(await _get(client, image_url), image_url)
+                    if cover:
+                        return cover
             except Exception as e:
                 logger.info("cover_link_failed", link=link, error=str(e))
     return None
