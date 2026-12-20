@@ -141,7 +141,11 @@ async def _photo_message(client, entity, msg_id: int):
 async def telegram_photo(source_url: str | None, clients: list) -> bytes | None:
     """The source post's own photo, downloaded with the first client that can."""
     target = parse_tme_post(source_url)
-    if not target or not clients:
+    if not target:
+        logger.info("cover_tg_skipped", reason="source is not a t.me post", source_url=source_url)
+        return None
+    if not clients:
+        logger.info("cover_tg_skipped", reason="no Telethon client connected")
         return None
     channel, msg_id = target
     for client in clients:
@@ -149,7 +153,8 @@ async def telegram_photo(source_url: str | None, clients: list) -> bytes | None:
             entity = await _resolve(client, channel)
             message = await _photo_message(client, entity, msg_id)
             if message is None:
-                return None  # read fine, the post just has no photo
+                logger.info("cover_tg_skipped", reason="source post has no photo", source_url=source_url)
+                return None
             return await client.download_media(message, file=bytes)
         except Exception as e:
             logger.info("cover_tg_photo_failed", source_url=source_url, error=str(e))
@@ -189,11 +194,13 @@ def meta_image(html: str, page_url: str) -> str | None:
 async def _get(client, url: str) -> bytes | None:
     async with client.stream("GET", url) as resp:
         if resp.status_code != 200:
+            logger.info("cover_fetch_failed", url=url, status=resp.status_code)
             return None
         chunks, size = [], 0
         async for chunk in resp.aiter_bytes():
             size += len(chunk)
             if size > MAX_DOWNLOAD_BYTES:
+                logger.info("cover_fetch_failed", url=url, reason="too large")
                 return None
             chunks.append(chunk)
         return b"".join(chunks)
@@ -202,6 +209,7 @@ async def _get(client, url: str) -> bytes | None:
 async def link_image(links: list[str]) -> bytes | None:
     """The first usable preview image among `links`."""
     if not links:
+        logger.info("cover_link_skipped", reason="no usable links")
         return None
     import httpx
 
@@ -213,6 +221,8 @@ async def link_image(links: list[str]) -> bytes | None:
                 page = await _get(client, link)
                 image_url = meta_image(page.decode("utf-8", "replace"), link) if page else None
                 if not image_url:
+                    if page:
+                        logger.info("cover_link_skipped", reason="page has no og:image", link=link)
                     continue
                 cover = usable(await _get(client, image_url), image_url)
                 if cover:
