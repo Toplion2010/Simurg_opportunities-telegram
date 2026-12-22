@@ -720,12 +720,6 @@
     "title": "Decode Brains Signals in Task-Specific Settings",
     "url": "https://neural-interfaces26.github.io"
   },
-  "detect knee abnormalities in multimodal imaging data|2026-08-05": {
-    "ends_at": "2026-10-22",
-    "first_seen": "2026-08-24",
-    "title": "Detect Knee Abnormalities in Multimodal Imaging Data",
-    "url": "https://www.kaggle.com/competitions/rsna-knee-abnormality-detection"
-  },
   "detect root misconceptions in k 12 math solutions|2026-10-07": {
     "ends_at": "2026-11-17",
     "first_seen": "2026-10-08",
@@ -1326,12 +1320,6 @@
     "first_seen": "2026-11-11",
     "title": "InnovateHER Hackathon: Girls Who Code",
     "url": "https://hackathon-girls-who-code.devpost.com"
-  },
-  "insight|2026-10-18": {
-    "ends_at": "2026-10-22",
-    "first_seen": "2026-10-18",
-    "title": "HACK INSIGHT",
-    "url": "https://hack-insight.devpost.com"
   },
   "intermountain quantum competition|2026-11-06": {
     "ends_at": "2026-11-07",
