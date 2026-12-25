@@ -9,7 +9,7 @@ from src.core.config import Settings
 from src.core.enums import OpportunityStatus
 from src.core.logging import get_logger
 from src.db.repositories.opportunity import OpportunityRepository
-from src.publisher.deadlines import deadline_sort_key, is_expired
+from src.publisher.deadlines import deadline_sort_key, event_has_ended, is_expired
 from src.publisher.sender import OpportunitySender
 from src.publisher.story import wants_auto_story
 
@@ -36,12 +36,16 @@ def partition_by_deadline(
     the ones that fit under the daily cap.
 
     Rows with no parseable deadline ("Rolling", prose, NULL) sort last and are
-    never expired -- see src/publisher/deadlines.py on why the uncertain case
-    resolves toward publishing.
+    only expire once their event is over -- see src/publisher/deadlines.py on
+    why the uncertain case resolves toward publishing.
     """
     live, expired = [], []
     for opp in opportunities:
-        (expired if is_expired(opp.deadline, today) else live).append(opp)
+        collected = opp.created_at.date() if opp.created_at else today
+        over = is_expired(opp.deadline, today) or event_has_ended(
+            opp.duration, opp.deadline, collected, today
+        )
+        (expired if over else live).append(opp)
     live.sort(key=lambda o: deadline_sort_key(o.deadline, today))
     return live, expired
 

@@ -78,7 +78,7 @@ def test_undated_sorts_after_every_dated_row():
 
 
 def _opp(id_: int, deadline: str | None):
-    return SimpleNamespace(id=id_, deadline=deadline)
+    return SimpleNamespace(duration=None, created_at=None, id=id_, deadline=deadline)
 
 
 def test_partition_orders_soonest_first_and_drops_the_expired():

@@ -51,6 +51,19 @@ _NOT_ANNOUNCED = re.compile(r"not (?:yet )?announced|last checked", re.I)
 # Still open after any single date in the text has gone by.
 _OPEN_ENDED = re.compile(r"\b(?:rolling|ongoing|year-round|until filled)\b", re.I)
 
+# "19–20 Dec 2026", "Dec 19-20, 2026", "29 June – 3 July 2026", "June 29 to
+# July 3, 2026": only the last day says when it's over.
+_TO = r"\s*(?:-|–|—|\bto\b|\buntil\b)\s*"
+_RANGES = (
+    (re.compile(rf"\b{_DAY_RE}\s+{_MONTH_RE}{_TO}(?=\d{{1,2}}(?:st|nd|rd|th)?\s+{_MONTH_RE})", re.I), ""),
+    (re.compile(rf"\b{_MONTH_RE}\s+{_DAY_RE}{_TO}(?={_MONTH_RE}\s+\d)", re.I), ""),
+    (re.compile(rf"(?<![\d/.-])\b{_DAY_RE}{_TO}(?=\d{{1,2}}(?:st|nd|rd|th)?\s+{_MONTH_RE})", re.I), ""),
+    (re.compile(rf"\b{_MONTH_RE}\s+{_DAY_RE}{_TO}(?=\d{{1,2}}\b(?!\s+{_MONTH_RE}))", re.I), r"\1 "),
+)
+# A lone date next to these is when something begins, not when it ends.
+_STARTS = re.compile(r"\b(?:from|starts?|starting|begins?|beginning|since|kick-?off)\b", re.I)
+_LENGTH = re.compile(r"\b(?:(?!1[\s-]*day\b)\d+[\s-]*days?|weeks?|months?|years?|semesters?)\b", re.I)
+
 
 def _build(year: int, month: int, day: int) -> date | None:
     try:
@@ -132,6 +145,29 @@ def has_passed_since(text: str | None, collected: date, today: date | None = Non
         found += [parse_deadline(m[0], collected) for m in pattern.finditer(rest)]
         rest = pattern.sub(" ; ", rest)
     return bool(found) and all(d is not None and d < today for d in found)
+
+
+def event_has_ended(
+    duration: str | None, deadline: str | None, collected: date, today: date | None = None
+) -> bool:
+    """Whether the event itself is over, from dates in the free-text `duration`
+    ("2 days (19–20 Dec 2026)"). A deadline still ahead wins, and a start date
+    with no end ("3 months from 1 October 2026") never counts as ended.
+    """
+    today = today or date.today()
+    if not duration:
+        return False
+    closes = parse_deadline(deadline, collected)
+    if closes and closes >= today:
+        return False
+
+    text, ranges = duration, 0
+    for pattern, keep in _RANGES:
+        text, n = pattern.subn(keep, text)
+        ranges += n
+    if not ranges and (_STARTS.search(text) or _LENGTH.search(text)):
+        return False
+    return has_passed_since(text, collected, today)
 
 
 def deadline_sort_key(text: str | None, today: date | None = None) -> tuple[bool, date]:
