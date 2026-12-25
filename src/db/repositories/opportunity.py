@@ -9,7 +9,7 @@ from src.db.models.opportunity import Opportunity
 from src.db.models.raw_message import RawMessage
 from src.db.models.source_channel import SourceChannel
 from src.db.repositories.base import BaseRepository
-from src.publisher.deadlines import has_passed_since
+from src.publisher.deadlines import event_has_ended, has_passed_since
 
 
 def _apply_source_filter(stmt, source_kind: str | None):
@@ -97,17 +97,20 @@ class OpportunityRepository(BaseRepository[Opportunity]):
         return result.scalar_one()
 
     async def find_expired_pending(self, today: date) -> list[int]:
-        """Ids of pending rows whose deadline has passed. Checked in Python
-        because `deadline` is free text; unclear dates never count."""
-        stmt = select(Opportunity.id, Opportunity.deadline, Opportunity.created_at).where(
+        """Ids of pending rows whose deadline has passed or whose event is over.
+        Checked in Python because both are free text; unclear dates never count."""
+        stmt = select(
+            Opportunity.id, Opportunity.deadline, Opportunity.duration, Opportunity.created_at
+        ).where(
             Opportunity.status == OpportunityStatus.pending,
-            Opportunity.deadline.is_not(None),
+            Opportunity.deadline.is_not(None) | Opportunity.duration.is_not(None),
         )
         rows = (await self._session.execute(stmt)).all()
         return [
             id_
-            for id_, deadline, created_at in rows
+            for id_, deadline, duration, created_at in rows
             if has_passed_since(deadline, created_at.date(), today)
+            or event_has_ended(duration, deadline, created_at.date(), today)
         ]
 
     async def reject_pending(self, ids: list[int]) -> None:
