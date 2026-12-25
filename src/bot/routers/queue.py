@@ -1,5 +1,5 @@
 import math
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 
 from aiogram import F, Router
 from aiogram.exceptions import TelegramBadRequest
@@ -15,6 +15,7 @@ from src.core.logging import get_logger
 from src.db.models.opportunity import Opportunity
 from src.db.repositories.opportunity import OpportunityRepository
 from src.publisher.formatter import format_opportunity
+from src.publisher.deadlines import closes_in_days, local_today
 
 logger = get_logger(__name__)
 
@@ -32,6 +33,7 @@ _SOURCE_LABELS = {
     "all": "opportunities",
     "telegram": "Telegram opportunities",
     "web": "web opportunities",
+    "urgent": "opportunities closing soon",
 }
 
 
@@ -75,9 +77,22 @@ def _meta_lines(opp: Opportunity) -> str:
     return "\n".join(line for line in lines if line)
 
 
-def _card_text(opp: Opportunity) -> str:
+def closing_line(opp: Opportunity, today: date) -> str | None:
+    closes = closes_in_days(opp.deadline, opp.duration, opp.created_at.date(), today)
+    if closes is None:
+        return None
+    days, kind = closes
+    if kind == "event":
+        when = {0: "today", 1: "tomorrow"}.get(days, f"in {days} days")
+        return f"⏰ <b>Event {when}</b>"
+    if days == 0:
+        return "⏰ <b>Closes today</b>"
+    return f"⏰ <b>{days} day{'' if days == 1 else 's'} left</b>"
+
+
+def _card_text(opp: Opportunity, closing: str | None = None) -> str:
     title = opp.title or "Untitled"
-    lines = [_stars_line(opp), f"📌 <b>{title}</b>", _tags_line(opp), _routing_line(opp)]
+    lines = [closing, _stars_line(opp), f"📌 <b>{title}</b>", _tags_line(opp), _routing_line(opp)]
     lines.append(f"📅 {opp.deadline or 'Unknown'}")
     lines.append(_source_line(opp))
     return "\n".join(line for line in lines if line)
@@ -118,6 +133,11 @@ async def view_online_queue(message: Message, session: AsyncSession) -> None:
     await _show_queue_page(message, session, page=0, source="web", edit=False)
 
 
+@router.message(F.text == "⏰ Closing Soon")
+async def view_closing_soon(message: Message, session: AsyncSession) -> None:
+    await _show_queue_page(message, session, page=0, source="urgent", edit=False)
+
+
 @router.callback_query(QueuePage.filter())
 async def queue_page(
     call: CallbackQuery,
@@ -138,8 +158,19 @@ async def _show_queue_page(
     edit: bool,
 ) -> None:
     repo = OpportunityRepository(session)
-    min_score = Settings().QUEUE_MIN_SCORE
-    total = await repo.count_pending(source_kind=source, min_score=min_score)
+    settings = Settings()
+    min_score = settings.QUEUE_MIN_SCORE
+    today = local_today()
+    by_date = await repo.split_pending_by_date(
+        today, settings.URGENT_DAYS, settings.URGENT_MIN_SCORE
+    )
+    urgent = source == "urgent"
+    if urgent:
+        total = len(by_date.urgent)
+    else:
+        total = await repo.count_pending(
+            source_kind=source, min_score=min_score, exclude_ids=by_date.all_ids
+        )
     label = _SOURCE_LABELS.get(source, "opportunities")
 
     if total == 0:
@@ -152,12 +183,19 @@ async def _show_queue_page(
 
     total_pages = max(1, math.ceil(total / PAGE_SIZE))
     page = max(0, min(page, total_pages - 1))
-    items = await repo.get_pending(
-        page=page, page_size=PAGE_SIZE, source_kind=source, min_score=min_score
-    )
+    if urgent:
+        items = await repo.get_by_ids(by_date.urgent[page * PAGE_SIZE : (page + 1) * PAGE_SIZE])
+    else:
+        items = await repo.get_pending(
+            page=page,
+            page_size=PAGE_SIZE,
+            source_kind=source,
+            min_score=min_score,
+            exclude_ids=by_date.all_ids,
+        )
 
     for opp in items:
-        card = _card_text(opp)
+        card = _card_text(opp, closing_line(opp, today) if urgent else None)
         kb = opportunity_actions_keyboard(opp.id, page)
         if edit and opp == items[0]:
             await message.edit_text(card, parse_mode="HTML", reply_markup=kb)

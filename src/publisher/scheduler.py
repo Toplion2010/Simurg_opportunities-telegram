@@ -9,7 +9,13 @@ from src.core.config import Settings
 from src.core.enums import OpportunityStatus
 from src.core.logging import get_logger
 from src.db.repositories.opportunity import OpportunityRepository
-from src.publisher.deadlines import deadline_sort_key, event_has_ended, is_expired
+from src.publisher.deadlines import (
+    closes_in_days,
+    deadline_sort_key,
+    event_has_ended,
+    is_expired,
+    local_today,
+)
 from src.publisher.sender import OpportunitySender
 from src.publisher.story import wants_auto_story
 
@@ -21,6 +27,27 @@ def remaining_publish_cap(daily_cap: int, already_published: int) -> int:
     have. Never negative -- a cap lowered mid-day, or a burst of manual
     approvals, must not turn into a negative slice."""
     return max(0, daily_cap - already_published)
+
+
+def apply_daily_cap(
+    due: list, published_today: list, cap: int, extra: int, urgent_days: int, today: date
+) -> list:
+    """The rows that may publish now: `cap` a day, plus `extra` that only rows
+    closing within `urgent_days` can use. Urgent ones go first."""
+
+    def is_urgent(opp) -> bool:
+        collected = opp.created_at.date() if opp.created_at else today
+        closes = closes_in_days(opp.deadline, opp.duration, collected, today)
+        return closes is not None and closes[0] <= urgent_days
+
+    urgent_done = sum(is_urgent(o) for o in published_today)
+    normal_done = len(published_today) - urgent_done
+    extra_left = max(0, extra - urgent_done)
+    normal_left = remaining_publish_cap(cap, normal_done + max(0, urgent_done - extra))
+
+    urgent = [o for o in due if is_urgent(o)][: extra_left + normal_left]
+    normal_left -= max(0, len(urgent) - extra_left)
+    return urgent + [o for o in due if not is_urgent(o)][:normal_left]
 
 
 def partition_by_deadline(
@@ -74,13 +101,14 @@ async def publish_scheduled(
         logger.info("publishing_due_opportunities", count=len(due))
         if not due:
             return
+        today = local_today()
 
         # Retire anything whose deadline has already passed and re-order the
         # rest soonest-deadline-first, BEFORE the cap trims the list -- a cap
         # applied to approval order is what let a closed opportunity take one
         # of the day's slots. Expired rows are marked rejected so they leave
         # the approved pool instead of being re-examined every run.
-        due, expired = partition_by_deadline(due, now.date())
+        due, expired = partition_by_deadline(due, today)
         if expired:
             logger.info(
                 "expired_deadline_rejected",
@@ -97,20 +125,28 @@ async def publish_scheduled(
         # WHEN a row was approved -- daily_digest.py's auto-approvals and a
         # human tap from days ago both flow through this same due-for-publish
         # list, so the cap has to live here, not in the digest step, to be a
-        # true ceiling. Anything trimmed simply stays 'approved' for a later
+        # true ceiling (URGENT_EXTRA_POSTS on top, for rows about to close).
+        # Anything trimmed simply stays 'approved' for a later
         # run to pick up.
         start_of_day = now.replace(hour=0, minute=0, second=0, microsecond=0, tzinfo=None)
-        already_published = await repo.count_published_since(start_of_day)
-        remaining_cap = remaining_publish_cap(settings.DAILY_PUBLISH_CAP, already_published)
-        if len(due) > remaining_cap:
+        published_today = await repo.get_recently_published(start_of_day)
+        kept = apply_daily_cap(
+            due,
+            published_today,
+            settings.DAILY_PUBLISH_CAP,
+            settings.URGENT_EXTRA_POSTS,
+            settings.URGENT_DAYS,
+            today,
+        )
+        if len(kept) < len(due):
             logger.info(
                 "daily_publish_cap_trimmed",
                 due=len(due),
-                already_published=already_published,
+                already_published=len(published_today),
                 cap=settings.DAILY_PUBLISH_CAP,
-                kept=remaining_cap,
+                kept=len(kept),
             )
-            due = due[:remaining_cap]
+        due = kept
         if not due:
             return
 

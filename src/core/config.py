@@ -168,6 +168,13 @@ class Settings(BaseSettings):
     # on the current scale only one scored under 30 (2026-12-25), while ~1,470
     # of 3,149 pending rows did. Unrated items always show.
     QUEUE_MIN_SCORE: int = 30
+    # The "⏰ Closing Soon" queue: pending items whose deadline (or event, if
+    # there's no deadline) is at most URGENT_DAYS away. They leave the other
+    # queues, and URGENT_EXTRA_POSTS of them a day may publish on top of
+    # DAILY_PUBLISH_CAP. Each one is another billed image.
+    URGENT_DAYS: int = 2
+    URGENT_MIN_SCORE: int = 40
+    URGENT_EXTRA_POSTS: int = 2
     # 60 -> 75: only clearly strong opportunities skip human review now. A day
     # with none still auto-posts its single best candidate if it clears
     # DAILY_PICK_MIN_SCORE, so the channel isn't left silent.

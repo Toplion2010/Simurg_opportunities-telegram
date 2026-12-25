@@ -18,7 +18,7 @@ is lost content the channel never sees.
 """
 
 import re
-from datetime import date
+from datetime import date, datetime, timedelta, timezone
 
 _MONTHS = {
     "jan": 1, "feb": 2, "mar": 3, "apr": 4, "may": 5, "jun": 6,
@@ -59,6 +59,15 @@ _RANGES = (
     (re.compile(rf"\b{_MONTH_RE}\s+{_DAY_RE}{_TO}(?={_MONTH_RE}\s+\d)", re.I), ""),
     (re.compile(rf"(?<![\d/.-])\b{_DAY_RE}{_TO}(?=\d{{1,2}}(?:st|nd|rd|th)?\s+{_MONTH_RE})", re.I), ""),
     (re.compile(rf"\b{_MONTH_RE}\s+{_DAY_RE}{_TO}(?=\d{{1,2}}\b(?!\s+{_MONTH_RE}))", re.I), r"\1 "),
+)
+# The same ranges, to keep the first day instead. The year goes only when a range
+# crosses New Year ("30 Dec – 2 Jan 2027" starts in 2026) -- see _first_days().
+_DAY2 = r"\d{1,2}(?:st|nd|rd|th)?"
+_FIRST_DAY_RANGES = (
+    re.compile(rf"\b(?P<d>\d{{1,2}})(?:st|nd|rd|th)?\s+(?P<m>{_MONTH_RE}){_TO}{_DAY2}\s+(?P<m2>{_MONTH_RE})(?P<y>,?\s+20\d{{2}})?\b", re.I),
+    re.compile(rf"\b(?P<m>{_MONTH_RE})\s+(?P<d>\d{{1,2}})(?:st|nd|rd|th)?{_TO}(?P<m2>{_MONTH_RE})\s+{_DAY2}(?P<y>,?\s+20\d{{2}})?\b", re.I),
+    re.compile(rf"(?<![\d/.-])\b(?P<d>\d{{1,2}})(?:st|nd|rd|th)?{_TO}{_DAY2}\s+(?P<m>{_MONTH_RE})(?P<y>,?\s+20\d{{2}})?\b", re.I),
+    re.compile(rf"\b(?P<m>{_MONTH_RE})\s+(?P<d>\d{{1,2}})(?:st|nd|rd|th)?{_TO}{_DAY2}\b(?!\s+{_MONTH_RE})(?P<y>,?\s+20\d{{2}})?\b", re.I),
 )
 # A lone date next to these is when something begins, not when it ends.
 _STARTS = re.compile(r"\b(?:from|starts?|starting|begins?|beginning|since|kick-?off)\b", re.I)
@@ -140,6 +149,12 @@ def has_passed_since(text: str | None, collected: date, today: date | None = Non
     if any(int(y) > today.year for y in re.findall(r"\b20\d{2}\b", text)):
         return False
 
+    found = _all_dates(text, collected)
+    return bool(found) and all(d is not None and d < today for d in found)
+
+
+def _all_dates(text: str, collected: date) -> list[date | None]:
+    """Every date in `text`; None stands for one that can't be read for sure."""
     found: list[date | None] = []
     rest = text
     # Dates with a year first, removed as they are read, so the year-less
@@ -147,7 +162,15 @@ def has_passed_since(text: str | None, collected: date, today: date | None = Non
     for pattern in (_ISO, _DAY_MONTH_YEAR, _MONTH_DAY_YEAR, _NUMERIC, _DAY_MONTH, _MONTH_DAY):
         found += [parse_deadline(m[0], collected) for m in pattern.finditer(rest)]
         rest = pattern.sub(" ; ", rest)
-    return bool(found) and all(d is not None and d < today for d in found)
+    return found
+
+
+def _drop_old_years(text: str, collected: date) -> str:
+    """The extractor sometimes writes an old year for an upcoming event. Without
+    the year, the date is read as the first one after the post was collected."""
+    return re.sub(
+        r"\b20\d{2}\b", lambda m: m[0] if int(m[0]) >= collected.year else "", text
+    )
 
 
 def event_has_ended(
@@ -164,11 +187,7 @@ def event_has_ended(
     if closes and closes >= today:
         return False
 
-    # The extractor sometimes writes an old year for an upcoming event. Without
-    # the year, the date is read as the first one after the post was collected.
-    text = re.sub(
-        r"\b20\d{2}\b", lambda m: m[0] if int(m[0]) >= collected.year else "", duration
-    )
+    text = _drop_old_years(duration, collected)
     if any(
         (int(m[2]), _MONTHS[m[1][:3].lower()]) >= (today.year, today.month)
         for m in _MONTH_ONLY.finditer(text)
@@ -182,6 +201,57 @@ def event_has_ended(
     if not ranges and (_STARTS.search(text) or _LENGTH.search(text)):
         return False
     return has_passed_since(text, collected, today)
+
+
+def local_today() -> date:
+    """Today in Kazakhstan (UTC+5, no DST), where the channels' readers are."""
+    return datetime.now(tz=timezone(timedelta(hours=5))).date()
+
+
+def _first_days(text: str) -> str:
+    """`text` with every day range cut down to its first day."""
+
+    def first(m: re.Match) -> str:
+        groups = m.groupdict()
+        start = _MONTHS[groups["m"][:3].lower()]
+        end = _MONTHS[(groups.get("m2") or groups["m"])[:3].lower()]
+        year = "" if start > end else (groups["y"] or "")
+        return f"{groups['d']} {groups['m']} {year.strip(' ,')} "
+
+    for pattern in _FIRST_DAY_RANGES:
+        text = pattern.sub(first, text)
+    return text
+
+
+def closes_in_days(
+    deadline: str | None, duration: str | None, collected: date, today: date
+) -> tuple[int, str] | None:
+    """(days left, "deadline" or "event"): how long an opportunity is still worth
+    posting. None when it's over, open-ended or not clearly dated.
+
+    The event's first day, from `duration`, counts only when `deadline` has no
+    date. With several deadlines the nearest one ahead decides.
+    """
+    if deadline and _OPEN_ENDED.search(deadline):
+        return None
+    if deadline and not _NOT_ANNOUNCED.search(deadline):
+        text = deadline
+        for pattern, keep in _RANGES:  # "1 Nov – 17 Dec": closes on the 17th
+            text = pattern.sub(keep, text)
+        found = _all_dates(text, collected)
+        if found:
+            if None in found:
+                return None
+            ahead = [d for d in found if d >= today]
+            return ((min(ahead) - today).days, "deadline") if ahead else None
+
+    if not duration or _NOT_ANNOUNCED.search(duration) or _OPEN_ENDED.search(duration):
+        return None
+    found = _all_dates(_first_days(_drop_old_years(duration, collected)), collected)
+    # Already started counts as too late to join.
+    if not found or None in found or min(found) < today:
+        return None
+    return (min(found) - today).days, "event"
 
 
 def deadline_sort_key(text: str | None, today: date | None = None) -> tuple[bool, date]:
