@@ -1,4 +1,10 @@
 {
+  "12 days of ai|2026-12-25": {
+    "ends_at": "2027-01-14",
+    "first_seen": "2026-12-25",
+    "title": "12 days of AI",
+    "url": "https://12-days-of-ai.devpost.com"
+  },
   "305 codefest edition december 305hackathons vercel app|2026-12-01": {
     "ends_at": "2026-12-31",
     "first_seen": "2026-12-01",
@@ -1832,6 +1838,13 @@
     "first_seen": "2026-08-24",
     "title": "Quantitative Physical Reasoning for VLMs",
     "url": "https://quantiphy.stanford.edu/competition/index.html"
+  },
+  "quillctf january|2027-01-16": {
+    "ends_at": "2027-01-28",
+    "first_seen": "2026-12-25",
+    "skipped": "no prize information",
+    "title": "QuillCTF January 2027",
+    "url": "https://dev.events/conferences/quill-ctf-january-2027-wlsi2s-9"
   },
   "qux design a thon|2026-11-06": {
     "ends_at": "2026-11-08",
