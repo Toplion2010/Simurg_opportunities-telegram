@@ -70,6 +70,15 @@ async def run() -> int:
 
         async with session_factory() as session:
             repo = OpportunityRepository(session)
+
+            # Before picking, so an expired item can't take a digest slot. The
+            # ids are logged so a wrong call can be traced and undone.
+            expired = await repo.find_expired_pending(now.date())
+            await repo.reject_pending(expired)
+            await session.commit()
+            if expired:
+                logger.info("expired_pending_rejected", count=len(expired), ids=expired)
+
             candidates = await repo.get_digest_candidates(
                 min_score=settings.DIGEST_MIN_SCORE, limit=settings.DAILY_DIGEST_SIZE
             )

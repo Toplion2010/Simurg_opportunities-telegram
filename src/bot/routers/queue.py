@@ -138,7 +138,8 @@ async def _show_queue_page(
     edit: bool,
 ) -> None:
     repo = OpportunityRepository(session)
-    total = await repo.count_pending(source_kind=source)
+    min_score = Settings().QUEUE_MIN_SCORE
+    total = await repo.count_pending(source_kind=source, min_score=min_score)
     label = _SOURCE_LABELS.get(source, "opportunities")
 
     if total == 0:
@@ -151,7 +152,9 @@ async def _show_queue_page(
 
     total_pages = max(1, math.ceil(total / PAGE_SIZE))
     page = max(0, min(page, total_pages - 1))
-    items = await repo.get_pending(page=page, page_size=PAGE_SIZE, source_kind=source)
+    items = await repo.get_pending(
+        page=page, page_size=PAGE_SIZE, source_kind=source, min_score=min_score
+    )
 
     for opp in items:
         card = _card_text(opp)

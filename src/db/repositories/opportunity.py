@@ -1,6 +1,6 @@
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 
-from sqlalchemy import select
+from sqlalchemy import select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
@@ -9,6 +9,7 @@ from src.db.models.opportunity import Opportunity
 from src.db.models.raw_message import RawMessage
 from src.db.models.source_channel import SourceChannel
 from src.db.repositories.base import BaseRepository
+from src.publisher.deadlines import has_passed_since
 
 
 def _apply_source_filter(stmt, source_kind: str | None):
@@ -27,6 +28,16 @@ def _apply_source_filter(stmt, source_kind: str | None):
             .where((SourceChannel.kind.is_(None)) | (SourceChannel.kind != "web"))
         )
     return stmt
+
+
+def _apply_min_score(stmt, min_score: int):
+    """Hide low scorers. Unrated rows stay: NULL is a missing rating, not a
+    low one."""
+    if min_score <= 0:
+        return stmt
+    return stmt.where(
+        (Opportunity.relevance.is_(None)) | (Opportunity.relevance >= min_score)
+    )
 
 
 class OpportunityRepository(BaseRepository[Opportunity]):
@@ -50,7 +61,11 @@ class OpportunityRepository(BaseRepository[Opportunity]):
         return result.scalar_one_or_none()
 
     async def get_pending(
-        self, page: int = 0, page_size: int = 5, source_kind: str | None = None
+        self,
+        page: int = 0,
+        page_size: int = 5,
+        source_kind: str | None = None,
+        min_score: int = 0,
     ) -> list[Opportunity]:
         # Best profile fit first; NULL relevance (unrated, e.g. pre-migration rows)
         # sorts last. Not NULLS LAST: this form is portable across SQLite and
@@ -60,6 +75,7 @@ class OpportunityRepository(BaseRepository[Opportunity]):
         # "telegram" (everything else) — see _apply_source_filter().
         stmt = select(Opportunity).where(Opportunity.status == OpportunityStatus.pending)
         stmt = _apply_source_filter(stmt, source_kind)
+        stmt = _apply_min_score(stmt, min_score)
         stmt = stmt.order_by(
             Opportunity.relevance.is_(None).asc(),
             Opportunity.relevance.desc(),
@@ -68,14 +84,42 @@ class OpportunityRepository(BaseRepository[Opportunity]):
         result = await self._session.execute(stmt)
         return list(result.scalars().all())
 
-    async def count_pending(self, source_kind: str | None = None) -> int:
+    async def count_pending(
+        self, source_kind: str | None = None, min_score: int = 0
+    ) -> int:
         from sqlalchemy import func
         stmt = select(func.count()).select_from(Opportunity).where(
             Opportunity.status == OpportunityStatus.pending
         )
         stmt = _apply_source_filter(stmt, source_kind)
+        stmt = _apply_min_score(stmt, min_score)
         result = await self._session.execute(stmt)
         return result.scalar_one()
+
+    async def find_expired_pending(self, today: date) -> list[int]:
+        """Ids of pending rows whose deadline has passed. Checked in Python
+        because `deadline` is free text; unclear dates never count."""
+        stmt = select(Opportunity.id, Opportunity.deadline, Opportunity.created_at).where(
+            Opportunity.status == OpportunityStatus.pending,
+            Opportunity.deadline.is_not(None),
+        )
+        rows = (await self._session.execute(stmt)).all()
+        return [
+            id_
+            for id_, deadline, created_at in rows
+            if has_passed_since(deadline, created_at.date(), today)
+        ]
+
+    async def reject_pending(self, ids: list[int]) -> None:
+        """Reject these rows, skipping any an admin decided in the meantime."""
+        if not ids:
+            return
+        await self._session.execute(
+            update(Opportunity)
+            .where(Opportunity.id.in_(ids), Opportunity.status == OpportunityStatus.pending)
+            .values(status=OpportunityStatus.rejected)
+            .execution_options(synchronize_session=False)
+        )
 
     async def exists_by_hash(self, similarity_hash: str, within_seconds: int) -> bool:
         """Has an equivalent opportunity been seen recently?

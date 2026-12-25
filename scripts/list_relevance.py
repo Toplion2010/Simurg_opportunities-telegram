@@ -1,5 +1,6 @@
 """Read-only report: every pending opportunity's relevance score and title,
-most-relevant first. Manual diagnostic only -- SELECTs, never writes.
+most-relevant first, plus which ones the daily digest would reject as expired and
+how many the queue screens hide. Manual diagnostic only -- SELECTs, never writes.
 
 Usage:
     python -m scripts.list_relevance
@@ -8,6 +9,7 @@ Usage:
 import asyncio
 import os
 import sys
+from datetime import datetime, timezone
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(__file__)))
 
@@ -22,6 +24,7 @@ from src.core.config import Settings
 from src.core.enums import OpportunityStatus
 from src.db.base import create_engine
 from src.db.models.opportunity import Opportunity
+from src.db.repositories.opportunity import OpportunityRepository
 from src.db.session import create_session_factory
 
 
@@ -43,6 +46,20 @@ async def run() -> int:
                 title = (opp.title or "")[:70]
                 print(f"{opp.id}\t{opp.relevance}\t{title}")
 
+            today = datetime.now(tz=timezone.utc).date()
+            expired = set(await OpportunityRepository(session).find_expired_pending(today))
+            print("\nExpired (id, collected, deadline, title):")
+            for opp in opps:
+                if opp.id in expired:
+                    title = (opp.title or "")[:60]
+                    print(f"EXP\t{opp.id}\t{opp.created_at.date()}\t{opp.deadline}\t{title}")
+            hidden = sum(
+                opp.id not in expired
+                and opp.relevance is not None
+                and opp.relevance < settings.QUEUE_MIN_SCORE
+                for opp in opps
+            )
+            print(f"\n{len(expired)} expired, {hidden} more hidden for scoring low.")
             print(f"\n{len(opps)} pending opportunities total.")
             return 0
     finally:
