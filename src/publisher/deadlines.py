@@ -103,6 +103,15 @@ def is_expired(text: str | None, today: date | None = None) -> bool:
     return parsed is not None and parsed < (today or date.today())
 
 
+def has_passed_since(text: str | None, collected: date, today: date | None = None) -> bool:
+    """Like is_expired(), but reads a year-less date from when the row was
+    collected. "12 September" on a row collected in August 2026 means 2026, so
+    it has passed by December; is_expired() would read it as next September.
+    """
+    parsed = parse_deadline(text, collected)
+    return parsed is not None and parsed < (today or date.today())
+
+
 def deadline_sort_key(text: str | None, today: date | None = None) -> tuple[bool, date]:
     """Sort key putting the soonest deadline first and undated rows last.
 

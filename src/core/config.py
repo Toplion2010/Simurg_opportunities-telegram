@@ -163,6 +163,11 @@ class Settings(BaseSettings):
     # thresholds (calibrated for the previous 3-axis scorer) were
     # unreachable and would have silently starved the digest.
     DIGEST_MIN_SCORE: int = 40
+    # Pending items scoring below this are left out of the bot's queue screens.
+    # Hidden, never rejected: 0 brings them all back. Of ~380 admin approvals
+    # on the current scale only one scored under 30 (2026-12-25), while ~1,470
+    # of 3,149 pending rows did. Unrated items always show.
+    QUEUE_MIN_SCORE: int = 30
     # 60 -> 75: only clearly strong opportunities skip human review now. A day
     # with none still auto-posts its single best candidate if it clears
     # DAILY_PICK_MIN_SCORE, so the channel isn't left silent.
