@@ -7,6 +7,7 @@ import redis.asyncio as aioredis
 from aiogram import Bot
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
+from src.core.exceptions import LLMQuotaExhaustedError
 from src.core.logging import get_logger
 from src.core.notify import notify_admins
 from src.core.redis_client import dequeue_batch
@@ -71,6 +72,7 @@ async def process_payloads(
     factory: PipelineFactory,
     payloads: list[dict],
     throttle_seconds: float = 0.0,
+    max_seconds: float | None = None,
 ) -> tuple[int, int, int, set[tuple[Any, Any]]]:
     """Run raw item payloads through the pipeline.
 
@@ -89,9 +91,13 @@ async def process_payloads(
 
     ``throttle_seconds`` paces LLM calls: the extractor's own retry cannot rescue
     a run that is exhausting a provider rate limit on every request.
+
+    ``max_seconds`` stops starting new items after that long; the rest are
+    returned in ``failed`` so they stay queued.
     """
     processed = created_count = error_count = 0
     failed: set[tuple[Any, Any]] = set()
+    started_at = time.monotonic()
 
     if not payloads:
         return (0, 0, 0, failed)
@@ -101,6 +107,10 @@ async def process_payloads(
         pipeline = factory.make_pipeline(session)
 
         for index, payload in enumerate(payloads):
+            if max_seconds is not None and time.monotonic() - started_at >= max_seconds:
+                failed.update(_payload_key(p) for p in payloads[index:])
+                logger.warning("time_budget_reached_stopping", left_queued=len(payloads) - index)
+                break
             if throttle_seconds and index:
                 await asyncio.sleep(throttle_seconds)
             try:
@@ -138,6 +148,13 @@ async def process_payloads(
                 await session.commit()
                 processed += 1
                 created_count += len(created)
+            except LLMQuotaExhaustedError:
+                # Every remaining item would fail the same way. Leave them all
+                # queued; this is expected on a busy day, not an error.
+                await session.rollback()
+                failed.update(_payload_key(p) for p in payloads[index:])
+                logger.warning("llm_quota_exhausted_stopping", left_queued=len(payloads) - index)
+                break
             except Exception:
                 logger.exception("batch_item_error", payload=payload)
                 await session.rollback()
