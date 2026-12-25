@@ -6,8 +6,10 @@ history, so a scheduled run can instead ask each channel for everything posted
 after the last message id it recorded — same result, no always-on requirement.
 """
 import os
+import random
 import re
 from datetime import datetime, timezone
+from itertools import zip_longest
 from typing import Any
 
 from telethon import TelegramClient
@@ -151,6 +153,24 @@ async def advance_cursors(session_factory, safe_ids: dict[int, int]) -> None:
         await session.commit()
 
     logger.info("cursors_advanced", channels=len(safe_ids))
+
+
+def fair_order(
+    payloads: list[dict[str, Any]], rng: random.Random | None = None
+) -> list[dict[str, Any]]:
+    """Take one message from each channel in turn, channels in random order.
+
+    A capped run only processes the front of this list. Sorting by channel id
+    instead gave the same few low-id channels every slot, and the rest waited
+    for weeks. Each channel's own messages stay oldest-first, which
+    compute_safe_cursors() relies on.
+    """
+    by_channel: dict[int, list[dict[str, Any]]] = {}
+    for p in payloads:
+        by_channel.setdefault(p["channel_id"], []).append(p)
+    queues = [sorted(q, key=lambda p: p["telegram_msg_id"]) for q in by_channel.values()]
+    (rng or random).shuffle(queues)
+    return [p for turn in zip_longest(*queues) for p in turn if p is not None]
 
 
 def compute_safe_cursors(

@@ -64,26 +64,44 @@ class ImageReader:
             ],
             "generationConfig": {"temperature": 0.1},
         }
-        model = self._settings.GEMINI_VISION_MODEL
-        url = f"{_API_BASE}/{model}:generateContent?key={api_key}"
+        fallbacks = self._settings.GEMINI_VISION_FALLBACK_MODELS.split(",")
+        for model in [self._settings.GEMINI_VISION_MODEL, *fallbacks]:
+            if not model.strip():
+                continue
+            answered, text = await self._ask(model.strip(), api_key, payload)
+            if answered:
+                return text
+        return None
 
+    async def _ask(self, model: str, api_key: str, payload: dict) -> tuple[bool, str | None]:
+        """Return (answered, text). An answer without text means the image has
+        nothing readable, so there is no point asking another model."""
         try:
             async with httpx.AsyncClient(timeout=30.0) as client:
                 resp = await client.post(
-                    url, json=payload, headers={"Content-Type": "application/json"}
+                    f"{_API_BASE}/{model}:generateContent",
+                    json=payload,
+                    headers={"x-goog-api-key": api_key},
                 )
             if resp.status_code != 200:
                 logger.warning(
-                    "image_analysis_http_error", status=resp.status_code, body=resp.text[:200]
+                    "image_analysis_http_error",
+                    model=model,
+                    status=resp.status_code,
+                    body=resp.text[:200],
                 )
-                return None
-            data = resp.json()
-            candidates = data.get("candidates") or []
+                return False, None
+            candidates = resp.json().get("candidates") or []
             if not candidates:
-                return None
+                return True, None
             parts = (candidates[0].get("content") or {}).get("parts") or []
             text = "".join(p.get("text", "") for p in parts).strip()
-            return text or None
+            return True, text or None
         except Exception as e:  # noqa: BLE001 — best-effort; never block extraction
-            logger.warning("image_analysis_failed", path=image_path, error=str(e))
-            return None
+            logger.warning(
+                "image_analysis_failed",
+                model=model,
+                error_type=type(e).__name__,
+                error=str(e),
+            )
+            return False, None

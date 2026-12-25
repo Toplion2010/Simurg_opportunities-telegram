@@ -1,5 +1,5 @@
 from src.core.enums import Audience, Category, OpportunityStatus, RawAudience
-from src.core.exceptions import ProcessingError
+from src.core.exceptions import LLMQuotaExhaustedError, ProcessingError
 from src.core.logging import get_logger
 from src.core.scoring import infer_cost_amount, infer_is_online
 from src.core.scoring import score as reachability_score
@@ -211,6 +211,9 @@ class ProcessingPipeline:
             raw.processed = True
             return results
 
+        except LLMQuotaExhaustedError:
+            # Nothing wrong with this message; it must stay queued.
+            raise
         except ProcessingError:
             logger.exception("processing_error", raw_id=raw.id)
             return results
