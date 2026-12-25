@@ -53,7 +53,7 @@ _OPEN_ENDED = re.compile(r"\b(?:rolling|ongoing|year-round|until filled)\b", re.
 
 # "19–20 Dec 2026", "Dec 19-20, 2026", "29 June – 3 July 2026", "June 29 to
 # July 3, 2026": only the last day says when it's over.
-_TO = r"\s*(?:-|–|—|\bto\b|\buntil\b)\s*"
+_TO = r"\s*(?:-|\u2011|–|—|\bto\b|\buntil\b)\s*"
 _RANGES = (
     (re.compile(rf"\b{_DAY_RE}\s+{_MONTH_RE}{_TO}(?=\d{{1,2}}(?:st|nd|rd|th)?\s+{_MONTH_RE})", re.I), ""),
     (re.compile(rf"\b{_MONTH_RE}\s+{_DAY_RE}{_TO}(?={_MONTH_RE}\s+\d)", re.I), ""),
@@ -63,6 +63,9 @@ _RANGES = (
 # A lone date next to these is when something begins, not when it ends.
 _STARTS = re.compile(r"\b(?:from|starts?|starting|begins?|beginning|since|kick-?off)\b", re.I)
 _LENGTH = re.compile(r"\b(?:(?!1[\s-]*day\b)\d+[\s-]*days?|weeks?|months?|years?|semesters?)\b", re.I)
+
+# "23 November – December 2026": over at some unnamed day of that month.
+_MONTH_ONLY = re.compile(rf"(?<!\d )(?<!st )(?<!nd )(?<!rd )(?<!th )\b{_MONTH_RE}\s+{_YEAR_RE}\b", re.I)
 
 
 def _build(year: int, month: int, day: int) -> date | None:
@@ -161,7 +164,18 @@ def event_has_ended(
     if closes and closes >= today:
         return False
 
-    text, ranges = duration, 0
+    # The extractor sometimes writes an old year for an upcoming event. Without
+    # the year, the date is read as the first one after the post was collected.
+    text = re.sub(
+        r"\b20\d{2}\b", lambda m: m[0] if int(m[0]) >= collected.year else "", duration
+    )
+    if any(
+        (int(m[2]), _MONTHS[m[1][:3].lower()]) >= (today.year, today.month)
+        for m in _MONTH_ONLY.finditer(text)
+    ):
+        return False
+
+    ranges = 0
     for pattern, keep in _RANGES:
         text, n = pattern.subn(keep, text)
         ranges += n

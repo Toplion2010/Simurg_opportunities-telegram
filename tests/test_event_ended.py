@@ -21,6 +21,8 @@ TODAY = date(2026, 12, 21)
     "1 day (20 December 2026)",
     "3 weeks (1–20 December 2026)",
     "2026-12-20",
+    "2 days (Dec 19\u201120, 2026)",
+    "19 Dec 2024, 16:00",
 ])
 def test_finished_events(duration):
     assert event_has_ended(duration, None, COLLECTED, TODAY) is True
@@ -40,6 +42,8 @@ def test_finished_events(duration):
     "10 days, 19 December 2026",
     "Ongoing since 1 October 2026",
     "05/06/2026",
+    "23 November – December 2026",
+    "28 December 2024, 09:00",
 ])
 def test_running_upcoming_or_unclear_events_stay(duration):
     assert event_has_ended(duration, None, COLLECTED, TODAY) is False
