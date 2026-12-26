@@ -331,6 +331,11 @@ class DevpostSource(Source):
             return hackathon
 
         soup = BeautifulSoup(page_html, "html.parser")
+        import re as _re  # TEMP DEBUG: image URLs on the page
+        _imgs = sorted(set(_re.findall(r"https?:[^\"'()\s]+?\.(?:png|jpe?g|webp|gif)[^\"'()\s]*", page_html)))
+        logger.info("DEBUGIMG %s og=%s", hackathon.url, _extract_og_image(soup))
+        for _u in _imgs[:25]:
+            logger.info("DEBUGIMG   %s", _u)
         ld = _parse_json_ld(soup)
         if ld is None:
             logger.warning(
