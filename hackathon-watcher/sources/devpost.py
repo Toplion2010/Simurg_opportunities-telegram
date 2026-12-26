@@ -208,6 +208,19 @@ _HERO_IMAGE_RE = re.compile(
 )
 
 
+# The challenge page's full-page background, a fallback when the banner is a
+# thin strip.
+_BACKGROUND_IMAGE_RE = re.compile(
+    r"https?://[^\"'()\s]+/challenge_background_images/[\d/]+/datas/original\.(?:png|jpe?g|webp)",
+    re.IGNORECASE,
+)
+
+
+def _extract_background_image(page_html: str) -> str | None:
+    m = _BACKGROUND_IMAGE_RE.search(page_html)
+    return m.group(0) if m else None
+
+
 def _extract_hero_image(page_html: str) -> str | None:
     """The challenge's banner photo, full size. Devpost's og:image is only
     the 300x300 thumbnail, which is too small for a cover; the banner is
@@ -368,4 +381,9 @@ class DevpostSource(Source):
             image_url=(
                 _extract_hero_image(page_html) or _extract_og_image(soup) or hackathon.image_url
             ),
+            # Tried in order when the banner fails the cover size/shape check.
+            extra_image_urls=[
+                u for u in (_extract_background_image(page_html), _extract_og_image(soup),
+                            hackathon.image_url) if u
+            ],
         )

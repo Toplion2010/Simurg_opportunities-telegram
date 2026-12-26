@@ -94,3 +94,14 @@ def test_organizer_name_drops_the_sub_unit():
 ])
 def test_prize_pool_label_only_for_a_single_amount(prize, bare):
     assert cover._is_bare_amount(prize) is bare
+
+
+def test_strip_banner_falls_back_to_the_next_picture(monkeypatch):
+    pics = {
+        "banner": Image.new("RGB", (1500, 200), "red"),      # thin strip
+        "background": Image.new("RGB", (1920, 1080), "blue"),
+    }
+    monkeypatch.setattr(cover, "_fetch_image", lambda url: pics.get(url))
+    h = _h(image_url="banner", extra_image_urls=["background", "thumb"])
+    data, kind = cover.build_cover(h)
+    assert kind == "A" and _size(data) == (1920, 1080)
