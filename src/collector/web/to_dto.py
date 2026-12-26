@@ -2,7 +2,7 @@
 
 This is the cost decision that makes web ingestion viable at all. Groq's free
 tier is ~100k tokens/day and the Telegram pipeline already runs near it
-(MAX_MESSAGES_PER_RUN=7 exists for that reason). Sending ~1,900 catalog items
+(MAX_MESSAGES_PER_RUN exists for that reason). Sending ~1,900 catalog items
 through extractor.py would spend the day's budget re-deriving fields the
 catalogs already state as structured data — and starve the Telegram pipeline,
 which is the core product.

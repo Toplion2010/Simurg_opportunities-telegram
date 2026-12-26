@@ -2,16 +2,22 @@ import base64
 import json
 import os
 
+import httpx
 import openai
 from pydantic import BaseModel, field_validator
-from tenacity import retry, retry_if_exception_type, stop_after_attempt, wait_exponential
 
 from src.core.config import Settings
 from src.core.enums import Category, RawAudience
-from src.core.exceptions import ProcessingError
+from src.core.exceptions import LLMQuotaExhaustedError, ProcessingError
 from src.core.logging import get_logger
 
 logger = get_logger(__name__)
+
+_GEMINI_API_BASE = "https://generativelanguage.googleapis.com/v1beta/models"
+
+
+def _split_models(value: str) -> list[str]:
+    return [m.strip() for m in value.split(",") if m.strip()]
 
 _CATEGORIES = ", ".join(c.value for c in Category)
 
@@ -206,6 +212,12 @@ class ExtractionResult(BaseModel):
     opportunities: list[OpportunityDTO] = []
 
 
+def _status_code(error: Exception) -> int | None:
+    if isinstance(error, httpx.HTTPStatusError):
+        return error.response.status_code
+    return getattr(error, "status_code", None)
+
+
 class FieldExtractor:
     def __init__(self, settings: Settings) -> None:
         self._settings = settings
@@ -220,7 +232,18 @@ class FieldExtractor:
         # structured DTOs and never calls extract() at all. Deferring the client
         # keeps the key a requirement of using the LLM, not of importing it.
         self._llm_client_instance: openai.AsyncOpenAI | None = None
-        self._llm_model = settings.GROQ_MODEL
+        # Tried in order for every message. Groq's limits are per model, so the
+        # fallback model has its own daily allowance on the same key.
+        self._providers: list[tuple[str, str]] = []
+        if settings.GROQ_API_KEY:
+            for model in [settings.GROQ_MODEL, *_split_models(settings.GROQ_FALLBACK_MODELS)]:
+                self._providers.append(("groq", model))
+        if settings.GEMINI_API_KEY and settings.GEMINI_EXTRACT_MAX_PER_RUN > 0:
+            for model in _split_models(settings.GEMINI_EXTRACT_MODELS):
+                self._providers.append(("gemini", model))
+        # Providers out of quota (or misconfigured) for the rest of this run.
+        self._exhausted: set[tuple[str, str]] = set()
+        self._gemini_calls = 0
 
         # Separate OpenAI client used only for embeddings (optional)
         self._embed_client: openai.AsyncOpenAI | None = None
@@ -233,37 +256,100 @@ class FieldExtractor:
             self._llm_client_instance = openai.AsyncOpenAI(
                 api_key=self._settings.GROQ_API_KEY,
                 base_url=self._settings.GROQ_BASE_URL,
+                # The SDK honours Groq's Retry-After, which rides out the
+                # per-minute token limit. Whatever still fails after that is
+                # treated as the daily limit.
+                max_retries=4,
+                timeout=60.0,
             )
         return self._llm_client_instance
 
-    @retry(
-        retry=retry_if_exception_type((openai.RateLimitError, openai.APIError)),
-        # Groq's free tier rate-limits for a full minute at a time, so 3 tries
-        # capped at 30s gave up while the window was still open.
-        stop=stop_after_attempt(6),
-        wait=wait_exponential(multiplier=2, min=4, max=90),
-        reraise=True,
-    )
     async def extract(self, text: str) -> list[OpportunityDTO]:
-        try:
-            response = await self._llm_client.chat.completions.create(
-                model=self._llm_model,
-                messages=[
-                    {"role": "system", "content": self._system_prompt},
-                    {"role": "user", "content": text},
-                ],
-                response_format={"type": "json_object"},
-                temperature=0.1,
-                max_tokens=2500,
+        """Extract with the first provider that answers.
+
+        Raises LLMQuotaExhaustedError when none has quota left, so the caller
+        can leave the message queued instead of losing it.
+        """
+        last_error: Exception | None = None
+        for provider in self._providers:
+            if provider in self._exhausted:
+                continue
+            kind, model = provider
+            if kind == "gemini":
+                if self._gemini_calls >= self._settings.GEMINI_EXTRACT_MAX_PER_RUN:
+                    self._exhausted.add(provider)
+                    continue
+                self._gemini_calls += 1
+            try:
+                call = self._call_groq if kind == "groq" else self._call_gemini
+                raw = await call(model, text)
+                result = ExtractionResult.model_validate(json.loads(raw)).opportunities
+            except Exception as e:
+                last_error = e
+                status = _status_code(e)
+                # 429 = out of quota; 401/403/404 = bad key or retired model.
+                # Neither recovers within a run. Anything else (overload, bad
+                # JSON) may be specific to this one message.
+                if status in (401, 403, 404, 429):
+                    self._exhausted.add(provider)
+                logger.warning(
+                    "llm_provider_failed",
+                    provider=kind,
+                    model=model,
+                    status=status,
+                    error_type=type(e).__name__,
+                    skipped_for_run=provider in self._exhausted,
+                )
+                continue
+            logger.info("llm_extracted", provider=kind, model=model)
+            return result
+
+        if all(p in self._exhausted for p in self._providers):
+            raise LLMQuotaExhaustedError("No LLM provider available for the rest of this run")
+        if isinstance(last_error, (openai.APIError, httpx.HTTPError)):
+            # Transient: let the caller mark the message failed and retry it.
+            raise last_error
+        raise ProcessingError(f"Field extraction failed: {last_error}") from last_error
+
+    async def _call_groq(self, model: str, text: str) -> str:
+        response = await self._llm_client.chat.completions.create(
+            model=model,
+            messages=[
+                {"role": "system", "content": self._system_prompt},
+                {"role": "user", "content": text},
+            ],
+            response_format={"type": "json_object"},
+            temperature=0.1,
+            max_tokens=2500,
+        )
+        return response.choices[0].message.content or "{}"
+
+    async def _call_gemini(self, model: str, text: str) -> str:
+        # Native endpoint on purpose: Gemini's OpenAI-compatible path 404'd on
+        # every call when it was tried (see batch.yml). The key goes in a header
+        # so it can't end up in logged URLs or exception messages.
+        async with httpx.AsyncClient(timeout=60.0) as client:
+            response = await client.post(
+                f"{_GEMINI_API_BASE}/{model}:generateContent",
+                headers={"x-goog-api-key": self._settings.GEMINI_API_KEY},
+                json={
+                    "systemInstruction": {"parts": [{"text": self._system_prompt}]},
+                    "contents": [{"role": "user", "parts": [{"text": text}]}],
+                    "generationConfig": {
+                        "temperature": 0.1,
+                        "responseMimeType": "application/json",
+                    },
+                },
             )
-            raw = response.choices[0].message.content or "{}"
-            data = json.loads(raw)
-            return ExtractionResult.model_validate(data).opportunities
-        except (openai.RateLimitError, openai.APIError):
-            raise
-        except Exception as e:
-            logger.exception("extraction_failed", error=str(e))
-            raise ProcessingError(f"Field extraction failed: {e}") from e
+        response.raise_for_status()
+        candidates = response.json().get("candidates") or []
+        if not candidates:
+            raise ProcessingError("Gemini returned no candidates")
+        parts = (candidates[0].get("content") or {}).get("parts") or []
+        raw = "".join(p.get("text", "") for p in parts)
+        if not raw.strip():
+            raise ProcessingError("Gemini returned an empty answer")
+        return raw
 
     async def get_embedding(self, text: str, model: str) -> list[float]:
         if self._embed_client is None:

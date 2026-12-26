@@ -7,17 +7,27 @@ dev.events, MLH, Devfolio, reskilll, ETHGlobal, hackathon.com,
 allhackathons.com, Hack Club Hackathons, lablab.ai, and mlcontests.json),
 deduplicates them, filters for relevance, enriches Devpost items from
 their detail page (description, prize breakdown, eligibility, sponsors),
-and posts new ones to a Telegram channel. Every post's cover image is
-generated via Gemini (reusing Simurg's own image-generation approach) —
-when the source has a real photo, it's fetched and used as a style
-reference so the generated art matches the event's own look instead of
-being generic; the real photo itself is only posted verbatim if
-generation fails. Never blocks a post if generation fails.
+and posts new ones to a Telegram channel.
 
-This bot and its channel are fully independent of anything else in this
-repo — it does not share state, a channel, or Telegram secrets with
-Simurg's own hackathon-related plans. It does reuse the repo's existing
-`GEMINI_API_KEY` secret for the fallback image feature.
+**Prize gate** (`pipeline/gate.py`): a hackathon is posted only if it has a
+cash prize above $0 or a non-cash prize with real value (internship,
+interview, funded travel, hardware, cloud credits of $500+). Certificates,
+swag and "networking" do not count. Skipped items are logged with the reason
+and recorded in `seen.json` with a `skipped` field. `PRIZE_GATE_ENABLED` in
+`config.py` turns it off.
+
+**Covers** (`pipeline/cover.py`), no AI generation:
+- **A**: the event's own art, posted as it is (its own size and shape, no
+  crop, no Simurg band), if it is at least 600 px wide and not logo-shaped
+  (aspect 0.5 to 3.0). Never enlarged; very large art is scaled down to
+  2048 px.
+- **C**: otherwise, the Simurg phoenix cover (`assets/simurg_cover.jpg`) with
+  the format, organizer and prize, and the Simurg band. The title is never
+  on the image.
+
+To check covers by eye, put a spec in `manual_posts/` (add `image_url` for
+cover A) and run `python manual_post.py <spec> --channel @simurg_hackathons
+--dry-run --out out/`.
 
 ## Setup
 
@@ -66,16 +76,10 @@ git commit -m "hackathon-watcher: seed initial state"
 git push
 ```
 
-### 5. (Optional) Image generation
+### 5. Images
 
-Every post's cover image is generated via Gemini — reusing the repo's
-existing `GEMINI_API_KEY` secret (already set for Simurg's own
-opportunity-card generator; no new secret to create). When the source
-provided a real photo, it's fetched and passed to Gemini as a style
-reference (not posted as-is), so the result matches that event's actual
-look instead of a generic poster. If `GEMINI_API_KEY` isn't set, or
-generation fails, the source's real photo is posted instead if there is
-one, else the post goes out as plain text — nothing ever blocks on this.
+Covers need no key (see **Covers** above). AI cover generation via Gemini is
+still in `pipeline/image_gen.py` but off (`IMAGE_GEN_ENABLED = False`).
 
 ### 6. Enable the workflow
 
@@ -112,6 +116,7 @@ python main.py [options]
     --seed                      populate seen.json without posting
     --no-enrich                 skip the detail-page enrichment step
     --no-image-gen              skip Gemini fallback image generation
+    --match TEXT                only titles containing TEXT (with -f: re-post one)
 ```
 
 Examples:

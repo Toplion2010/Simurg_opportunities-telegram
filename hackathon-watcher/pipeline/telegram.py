@@ -1,7 +1,7 @@
 """Telegram bot HTTP API — plain requests, no library. Sends new hackathons
 to a channel, rate-limited and 429-aware. Posts with a cover image via
-sendPhoto when a source supplied one, falling back to a plain text message
-(link preview instead of an inline photo) if the image fails to send."""
+sendPhoto (pipeline/cover.py), falling back to a plain text message if the
+cover fails to send."""
 
 from __future__ import annotations
 
@@ -14,7 +14,8 @@ from datetime import date
 import requests
 
 import config
-from pipeline.branding import brand_image, fetch_and_brand_photo
+from pipeline.branding import brand_image
+from pipeline.cover import build_cover
 from pipeline.description import split_sentences, summarize
 from pipeline.format_prize import summarize_prize
 from pipeline.image_gen import generate_image
@@ -406,14 +407,10 @@ def send_photo_bytes(token: str, chat_id: str, photo_bytes: bytes, caption: str)
 
 def send_hackathon(token: str, chat_id: str, h: Hackathon, gemini_api_key: str | None = None,
                    link_url: str | None = None, checked_on: date | None = None) -> bool:
-    """Always tries a generated image first — when the source gave a real
-    photo, generate_image() uses it as a style reference rather than
-    skipping generation, so posts look designed instead of using whatever
-    generic thumbnail the source happened to provide. Falls back to the
-    real photo verbatim, then to text-only, never costing a post.
-
-    Every image that goes out carries Simurg branding (pipeline/branding.py);
-    branding itself is best-effort and falls back to the unbranded image.
+    """Posts the cover (pipeline/cover.py: the event's own art when it is big
+    enough, otherwise the Simurg logo cover) with the caption, falling back
+    to text only if no cover could be built or sent. `gemini_api_key` is
+    only used when config.IMAGE_GEN_ENABLED turns AI art back on.
 
     Reacts to whichever message actually landed — a small engagement boost,
     best-effort and never able to turn a successful post into a failure."""
@@ -428,13 +425,11 @@ def send_hackathon(token: str, chat_id: str, h: Hackathon, gemini_api_key: str |
                 react(token, chat_id, message_id)
                 return True
 
-    if h.image_url:
-        branded = fetch_and_brand_photo(h.image_url, checked_on)
-        if branded:
-            message_id = send_photo_bytes(token, chat_id, branded, caption)
-        else:
-            message_id = send_photo(token, chat_id, h.image_url, caption)
+    cover, cover_type = build_cover(h, checked_on)
+    if cover is not None:
+        message_id = send_photo_bytes(token, chat_id, cover, caption)
         if message_id is not None:
+            logger.info("telegram: posted %r with cover %s", h.title, cover_type)
             react(token, chat_id, message_id)
             return True
 

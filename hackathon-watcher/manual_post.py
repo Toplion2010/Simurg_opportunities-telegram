@@ -22,7 +22,7 @@ run won't know about this post.
                   (--posted @channel:123 keeps where it went)
   --dry-run       render captions + cards into --out, post/record nothing
 
-Env: TELEGRAM_BOT_TOKEN (or BOT_TOKEN), GEMINI_API_KEY, DATABASE_URL,
+Env: TELEGRAM_BOT_TOKEN (or BOT_TOKEN), DATABASE_URL,
 SIMURG_PUBLIC_BASE_URL — all optional except the token when posting.
 """
 
@@ -36,9 +36,8 @@ import sys
 from datetime import date
 from pathlib import Path
 
-from pipeline.branding import brand_image
 from pipeline.dedup import dedup_key, is_new
-from pipeline.image_gen import generate_image
+from pipeline.cover import build_cover
 from pipeline.links import registry_from_env
 from pipeline.normalize import canonicalize_url
 from pipeline.state import load as load_seen
@@ -118,11 +117,13 @@ def main() -> int:
             if not token and not args.dry_run:
                 parser.error("TELEGRAM_BOT_TOKEN / BOT_TOKEN not set")
 
-            raw = generate_image(h, os.environ.get("GEMINI_API_KEY"))
             for handle in args.channel:
-                caption = format_message(h, max_length=1024 if raw else 4096,
+                # Same covers as the watcher (pipeline/cover.py): the event's
+                # own art if image_url is set and big enough, else the logo
+                # cover. Built per channel: the band carries that channel's handle.
+                card, _ = build_cover(h, checked_on, handle=handle)
+                caption = format_message(h, max_length=1024 if card else 4096,
                                          link_url=link_url, checked_on=checked_on, handle=handle)
-                card = brand_image(raw, checked_on, handle=handle) if raw else None
                 if args.dry_run:
                     name = handle.lstrip("@")
                     (args.out / f"caption_{name}.txt").write_text(caption, encoding="utf-8")

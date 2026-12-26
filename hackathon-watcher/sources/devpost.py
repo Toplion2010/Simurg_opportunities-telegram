@@ -9,6 +9,7 @@ import dataclasses
 import html as html_module
 import json
 import logging
+import os
 import re
 from datetime import date, datetime
 
@@ -199,6 +200,15 @@ def _extract_eligibility(soup: BeautifulSoup) -> str | None:
         return None
 
 
+def _extract_og_image(soup: BeautifulSoup) -> str | None:
+    """The challenge page's share image. The listing API only gives a small
+    square thumbnail, which looked blurry stretched across a cover; the share
+    image is the organizer's full-size art. pipeline/cover.py still checks
+    its real size before using it."""
+    tag = soup.find("meta", attrs={"property": "og:image"})
+    return _absolute_url((tag.get("content") or "").strip()) if tag else None
+
+
 def _extract_sponsors(soup: BeautifulSoup) -> list[str]:
     try:
         tiles = soup.select_one("#sponsor-tiles")
@@ -208,6 +218,41 @@ def _extract_sponsors(soup: BeautifulSoup) -> list[str]:
     except Exception:
         logger.warning("devpost: enrich: failed to extract sponsors", exc_info=True)
         return []
+
+
+def _fetch_detail_html(url: str) -> str | None:
+    """The detail page's html. Devpost intermittently answers GitHub Actions'
+    datacenter IPs with 403 (seen on 2 of 6 runs in Dec 2026), and when that
+    happened the post went out with no description, prizes or eligibility:
+    the listing already supplies a prize, so pipeline/enrich.py never ran
+    its generic fallback either. Firecrawl fetches from its own network, and
+    its raw html still carries the challenge-json-ld this parser reads.
+    None means neither route produced a page."""
+    try:
+        response = get(
+            url,
+            timeout=config.ENRICH_DETAIL_TIMEOUT,
+            retries=config.ENRICH_DETAIL_RETRIES,
+        )
+        response.raise_for_status()
+        return response.text
+    except Exception:
+        firecrawl_api_key = os.environ.get("FIRECRAWL_API_KEY")
+        if not firecrawl_api_key:
+            logger.warning("devpost: enrich: fetch failed for %s", url, exc_info=True)
+            return None
+        logger.warning("devpost: enrich: fetch failed for %s, trying Firecrawl render", url)
+
+    # Imported here: pipeline.generic_enrich is a pipeline module, and the
+    # listing fetch must never depend on it loading.
+    from pipeline.generic_enrich import firecrawl_raw_html
+
+    try:
+        rendered = firecrawl_raw_html(url, firecrawl_api_key)
+    except Exception:
+        logger.warning("devpost: enrich: Firecrawl render failed for %s", url, exc_info=True)
+        return None
+    return rendered or None
 
 
 class DevpostSource(Source):
@@ -281,18 +326,11 @@ class DevpostSource(Source):
             return None
 
     def enrich(self, hackathon: Hackathon) -> Hackathon:
-        try:
-            response = get(
-                hackathon.url,
-                timeout=config.ENRICH_DETAIL_TIMEOUT,
-                retries=config.ENRICH_DETAIL_RETRIES,
-            )
-            response.raise_for_status()
-        except Exception:
-            logger.warning("devpost: enrich: fetch failed for %s", hackathon.url, exc_info=True)
+        page_html = _fetch_detail_html(hackathon.url)
+        if page_html is None:
             return hackathon
 
-        soup = BeautifulSoup(response.text, "html.parser")
+        soup = BeautifulSoup(page_html, "html.parser")
         ld = _parse_json_ld(soup)
         if ld is None:
             logger.warning(
@@ -310,4 +348,5 @@ class DevpostSource(Source):
             required_tech=[],  # no reliable structured source on Devpost
             deadline=_extract_deadline(ld),
             sponsors=_extract_sponsors(soup),
+            image_url=_extract_og_image(soup) or hackathon.image_url,
         )

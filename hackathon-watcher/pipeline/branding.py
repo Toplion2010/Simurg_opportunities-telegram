@@ -1,13 +1,16 @@
 """Simurg branding for every image the watcher posts.
 
-Composited with Pillow on top of the cover art (Gemini-generated, or the
-source's own photo), so a copied image still reads as Simurg content:
+Composited with Pillow on top of the cover (pipeline/cover.py: the event's
+own art, or the Simurg logo cover), so a copied image still reads as Simurg
+content:
 
   * a faint diagonal pattern of "SIMURG HACKATHONS • @simurg_hackathons"
     across the whole frame -- there is no corner you can crop to lose it
   * a bottom band: logo mark + SIMURG HACKATHONS + @handle on the left,
     "✓ Checked by Simurg · 11 Oct" on the right
   * a small logo emblem top-right
+
+The logo cover skips the diagonal pattern and the emblem (own_art=True).
 
 The logo is a transparent PNG at config.LOGO_PATH (SIMURG_LOGO_PATH), so it is
 swapped by replacing a file. Never raises: if anything here fails, the
@@ -23,7 +26,6 @@ from datetime import date
 from functools import lru_cache
 from pathlib import Path
 
-import requests
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 import config
@@ -257,11 +259,14 @@ def brand_name_for(handle: str | None) -> str:
 
 
 def brand_image(image_bytes: bytes, checked_on: date | None = None,
-                handle: str | None = None) -> bytes:
+                handle: str | None = None, own_art: bool = False) -> bytes:
     """Returns branded JPEG bytes — or the input untouched if branding is
     disabled or fails for any reason. `handle` picks the channel the card is
     branded for (default config.CHANNEL_HANDLE, i.e. @simurg_hackathons);
-    the wordmark follows it."""
+    the wordmark follows it. `own_art=True` is for Simurg's own logo cover
+    (pipeline/cover.py, cover C): it already shows the mark large and has
+    nothing to protect, so the corner mark and the diagonal watermark (which
+    would also cut through its type) are left out."""
     if not config.CARD_BRANDING_ENABLED:
         return image_bytes
     checked_on = checked_on or date.today()
@@ -273,10 +278,11 @@ def brand_image(image_bytes: bytes, checked_on: date | None = None,
         if base.size != (WIDTH, HEIGHT):
             base = _fit(base)
         canvas = base.convert("RGBA")
-        canvas.alpha_composite(_watermark_layer(canvas.size, brand_name, handle))
-        emblem = _emblem_layer(canvas.size, handle)
-        if emblem is not None:
-            canvas.alpha_composite(emblem)
+        if not own_art:
+            canvas.alpha_composite(_watermark_layer(canvas.size, brand_name, handle))
+        mark = None if own_art else _emblem_layer(canvas.size, handle)
+        if mark is not None:
+            canvas.alpha_composite(mark)
         canvas.alpha_composite(_band_layer(canvas.size, checked_on, brand_name, handle))
         out = io.BytesIO()
         canvas.convert("RGB").save(out, format="JPEG", quality=92)
@@ -284,23 +290,3 @@ def brand_image(image_bytes: bytes, checked_on: date | None = None,
     except Exception:
         logger.warning("branding: failed, posting the unbranded image", exc_info=True)
         return image_bytes
-
-
-def fetch_and_brand_photo(url: str, checked_on: date | None = None) -> bytes | None:
-    """The source's own cover photo, fetched and branded — used when Gemini
-    generation is off or failed. None if it can't be fetched/decoded, in
-    which case the caller sends the URL as before (unbranded)."""
-    try:
-        response = requests.get(url, timeout=config.IMAGE_GEN_TIMEOUT,
-                                headers={"User-Agent": config.USER_AGENT})
-        if not response.ok:
-            return None
-        mime = response.headers.get("Content-Type", "").split(";")[0].strip()
-        if mime and not mime.startswith("image/"):
-            return None
-        branded = brand_image(response.content, checked_on)
-        # brand_image returns its input on failure; only send what we branded.
-        return branded if branded is not response.content else None
-    except Exception:
-        logger.warning("branding: could not fetch cover photo %s", url, exc_info=True)
-        return None

@@ -45,6 +45,10 @@ class Settings(BaseSettings):
     # capability tier to a 70B model. Verified via GET /v1/models against the
     # live key -- see run 32148224763.
     GROQ_MODEL: str = "openai/gpt-oss-120b"
+    # Comma-separated, tried when GROQ_MODEL is out of quota or errors. Groq's
+    # free limits are per model (100 requests and 200k tokens a day each, read
+    # from the live API 2026-12-24), so this roughly doubles daily capacity.
+    GROQ_FALLBACK_MODELS: str = "openai/gpt-oss-20b"
     GROQ_BASE_URL: str = "https://api.groq.com/openai/v1"
 
     # OpenAI — used only for embeddings when ENABLE_EMBEDDING_DEDUP=true
@@ -66,9 +70,16 @@ class Settings(BaseSettings):
     # GEMINI_API_KEY so image spend can be stopped without also disabling
     # ENABLE_IMAGE_ANALYSIS below, which reads the same key.
     ENABLE_LIVE_BACKGROUND: bool = True
+    # Text extraction fallback once every Groq model is out. The per-run cap
+    # bounds spend, since this key may be on a billed project. 0 turns it off.
+    GEMINI_EXTRACT_MODELS: str = "gemini-3.5-flash-lite"
+    GEMINI_EXTRACT_MAX_PER_RUN: int = 20
     # Gemini vision — reads text/details out of a post's attached poster image so
     # facts shown only on the image (e.g. a prize amount) reach the extractor.
-    GEMINI_VISION_MODEL: str = "gemini-flash-latest"
+    # gemini-flash-latest was overloaded for most posters in December 2026
+    # (20 read, 80+ failed) and hangs for 30s when it is, so it is the backup.
+    GEMINI_VISION_MODEL: str = "gemini-3.5-flash-lite"
+    GEMINI_VISION_FALLBACK_MODELS: str = "gemini-flash-latest"
     ENABLE_IMAGE_ANALYSIS: bool = True
 
     # Database
@@ -87,10 +98,15 @@ class Settings(BaseSettings):
     # Groq free tier caps tokens-per-minute at 12k; one extraction costs ~2.5k, so
     # anything under ~13s/message starts hitting 429s mid-run.
     LLM_THROTTLE_SECONDS: float = 15.0
-    # Messages processed per run. The real ceiling is Groq's free-tier 100k
-    # tokens/day: at ~2.5k tokens per extraction that is only ~40 messages/day
-    # across all 5 runs. Raise this if the Groq plan is upgraded.
-    MAX_MESSAGES_PER_RUN: int = 7
+    # Messages processed per run. Two Groq models at 200k tokens/day each and
+    # ~2.6k tokens per extraction is ~150 messages/day, and GitHub actually
+    # starts 2-3 of the 5 scheduled runs. A run that hits the quota early stops
+    # and leaves the rest queued. ~18s each, so 60 is ~18 min of batch.yml's 90.
+    MAX_MESSAGES_PER_RUN: int = 60
+    # Stop starting new messages after this long. Cursors are only saved when
+    # the loop ends, so a run killed by batch.yml's 90-minute timeout would
+    # lose its progress and repeat the same work next time.
+    MAX_PROCESSING_SECONDS: int = 3000
     PUBLISHER_POLL_SECONDS: int = 60
 
     # Background library
@@ -147,6 +163,18 @@ class Settings(BaseSettings):
     # thresholds (calibrated for the previous 3-axis scorer) were
     # unreachable and would have silently starved the digest.
     DIGEST_MIN_SCORE: int = 40
+    # Pending items scoring below this are left out of the bot's queue screens.
+    # Hidden, never rejected: 0 brings them all back. Of ~380 admin approvals
+    # on the current scale only one scored under 30 (2026-12-25), while ~1,470
+    # of 3,149 pending rows did. Unrated items always show.
+    QUEUE_MIN_SCORE: int = 30
+    # The "⏰ Closing Soon" queue: pending items whose deadline (or event, if
+    # there's no deadline) is at most URGENT_DAYS away. They leave the other
+    # queues, and URGENT_EXTRA_POSTS of them a day may publish on top of
+    # DAILY_PUBLISH_CAP. Each one is another billed image.
+    URGENT_DAYS: int = 2
+    URGENT_MIN_SCORE: int = 40
+    URGENT_EXTRA_POSTS: int = 2
     # 60 -> 75: only clearly strong opportunities skip human review now. A day
     # with none still auto-posts its single best candidate if it clears
     # DAILY_PICK_MIN_SCORE, so the channel isn't left silent.
@@ -194,6 +222,11 @@ class Settings(BaseSettings):
     SIMURG_HANDLE_UNIVERSITY: str = "@Simurg_Opportunities_University"
     SIMURG_HANDLE_HACKATHON: str = "@simurg_hackathons"
     ENABLE_CARD_BRANDING: bool = True
+    # Post covers come from the source (its Telegram photo, else a link's
+    # preview image, else the plain phoenix) instead of the Gemini/Playwright
+    # card, and go out unbranded. See src/publisher/source_cover.py.
+    # Set SIMURG_NEW_POSTS=0 to bring the generated card back.
+    SIMURG_NEW_POSTS: bool = True
 
     # Feature flags
     ENABLE_EMBEDDING_DEDUP: bool = False

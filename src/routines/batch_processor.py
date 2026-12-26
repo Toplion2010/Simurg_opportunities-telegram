@@ -20,7 +20,12 @@ from telethon import TelegramClient
 from telethon.sessions import StringSession
 
 from src.bot.bootstrap import build_dispatcher
-from src.collector.fetcher import advance_cursors, compute_safe_cursors, fetch_new_messages
+from src.collector.fetcher import (
+    advance_cursors,
+    compute_safe_cursors,
+    fair_order,
+    fetch_new_messages,
+)
 from src.core.config import Settings
 from src.core.logging import get_logger, setup_logging
 from src.core.notify import notify_admins
@@ -89,9 +94,8 @@ async def run() -> int:
         second_client = await connect_second_reaction_client(settings)
 
         if payloads:
-            # Oldest first, so a capped run leaves the newest for next time and the
-            # per-channel cursor stays contiguous.
-            payloads.sort(key=lambda p: (p["channel_id"], p["telegram_msg_id"]))
+            # Every channel gets a turn before any channel gets a second one.
+            payloads = fair_order(payloads)
             if len(payloads) > settings.MAX_MESSAGES_PER_RUN:
                 logger.warning(
                     "batch_capped",
@@ -103,7 +107,10 @@ async def run() -> int:
             # No Redis: this run owns the messages it just fetched.
             factory = build_pipeline(settings, None, session_factory)
             processed, created, errors, failed = await process_payloads(
-                factory, payloads, throttle_seconds=settings.LLM_THROTTLE_SECONDS
+                factory,
+                payloads,
+                throttle_seconds=settings.LLM_THROTTLE_SECONDS,
+                max_seconds=settings.MAX_PROCESSING_SECONDS,
             )
             # Only skip messages that actually made it through; a rate-limited one
             # must come back on the next run rather than vanish.

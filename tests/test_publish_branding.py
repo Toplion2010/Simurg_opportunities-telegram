@@ -90,7 +90,7 @@ class FakeBot:
 
 
 def test_each_target_gets_its_own_brand_and_footer(monkeypatch):
-    settings = make_settings(DEST_CHANNEL_ID_HACKATHON=HACKATHON)
+    settings = make_settings(DEST_CHANNEL_ID_HACKATHON=HACKATHON, SIMURG_NEW_POSTS=False)
     sender = OpportunitySender(settings)
     brands = {}
 
@@ -164,7 +164,7 @@ def test_university_gets_the_card_when_post_also_goes_elsewhere(monkeypatch):
     calls = []
     _patch_send(monkeypatch, calls)
     bot = FakeBot()
-    sender = OpportunitySender(make_settings())
+    sender = OpportunitySender(make_settings(SIMURG_NEW_POSTS=False))
     asyncio.run(sender._send_card(_opp(), bot, [SCHOOL, UNIVERSITY], ""))
     assert calls == ["render"]  # rendered once, shared
     assert [chat for chat, _, _ in bot.sent] == [SCHOOL, UNIVERSITY]

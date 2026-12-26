@@ -43,6 +43,8 @@ def _cache_entry(h: Hackathon) -> dict:
         "is_online": h.is_online,
         "location": h.location,
         "links": h.links,
+        # Devpost's enrich swaps the listing thumbnail for the page's og:image.
+        "image_url": h.image_url,
     }
 
 
@@ -70,6 +72,7 @@ def _apply_cache_entry(h: Hackathon, entry: dict) -> Hackathon:
         is_online=h.is_online if h.is_online is not None else entry.get("is_online"),
         location=h.location or entry.get("location"),
         links=h.links or (entry.get("links") or []),
+        image_url=entry.get("image_url") or h.image_url,
     )
 
 

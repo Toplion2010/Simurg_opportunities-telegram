@@ -32,6 +32,9 @@ class Hackathon:
     # Small set of on-page reference links (e.g. Rules, Prizes, Register),
     # populated by pipeline/generic_enrich.py. Each item: {"label": str, "url": str}.
     links: list[dict] = field(default_factory=list)
+    # What the cover's kicker calls it. Every source lists hackathons; a
+    # manual_post.py spec can say e.g. "Competition".
+    kind: str = "Hackathon"
 
 
 class Source(ABC):
