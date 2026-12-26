@@ -3,7 +3,7 @@ from aiogram.filters.callback_data import CallbackData
 
 class QueuePage(CallbackData, prefix="qp"):
     page: int
-    source: str = "all"  # all | telegram | web
+    source: str = "all"  # all | telegram | web | urgent
 
 
 class OpportunityAction(CallbackData, prefix="oa"):

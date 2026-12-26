@@ -26,7 +26,12 @@ from src.core.enums import OpportunityStatus
 from src.db.base import create_engine
 from src.db.models.opportunity import Opportunity
 from src.db.repositories.opportunity import OpportunityRepository
-from src.publisher.deadlines import event_has_ended, has_passed_since
+from src.publisher.deadlines import (
+    closes_in_days,
+    event_has_ended,
+    has_passed_since,
+    local_today,
+)
 from src.db.session import create_session_factory
 
 
@@ -64,6 +69,21 @@ async def run() -> int:
                     print(f"END\t{opp.id}\t{collected}\t{opp.deadline}\t{opp.duration}\t{(opp.title or '')[:60]}")
                 elif opp.id not in expired and re.search(r"20\d\d", opp.duration or ""):
                     print(f"KEPT\t{opp.id}\t{collected}\t{opp.deadline}\t{opp.duration}")
+            by_date = await OpportunityRepository(session).split_pending_by_date(
+                local_today(), settings.URGENT_DAYS, settings.URGENT_MIN_SCORE
+            )
+            print("\nClosing soon (id, days left, by, score, collected, deadline, duration, title):")
+            by_id = {opp.id: opp for opp in opps}
+            for label, ids in (("SOON", by_date.urgent), ("DUP", by_date.duplicates)):
+                for opp in (by_id[i] for i in ids if i in by_id):
+                    collected = opp.created_at.date()
+                    days, kind = closes_in_days(
+                        opp.deadline, opp.duration, collected, local_today()
+                    )
+                    print(
+                        f"{label}\t{opp.id}\t{days}\t{kind}\t{opp.relevance}\t{collected}"
+                        f"\t{opp.deadline}\t{opp.duration}\t{(opp.title or '')[:60]}"
+                    )
             hidden = sum(
                 opp.id not in expired
                 and opp.relevance is not None

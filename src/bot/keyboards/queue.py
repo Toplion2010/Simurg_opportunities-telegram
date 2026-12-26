@@ -44,6 +44,20 @@ def opportunity_actions_keyboard(opp_id: int, page: int) -> InlineKeyboardMarkup
     )
 
 
+def closing_soon_keyboard() -> InlineKeyboardMarkup:
+    """Opens the Closing Soon queue from the daily message."""
+    return InlineKeyboardMarkup(
+        inline_keyboard=[
+            [
+                InlineKeyboardButton(
+                    text="⏰ Open Closing Soon",
+                    callback_data=QueuePage(page=0, source="urgent").pack(),
+                )
+            ]
+        ]
+    )
+
+
 def pagination_keyboard(page: int, total_pages: int, source: str = "all") -> InlineKeyboardMarkup:
     buttons = []
     if page > 0:

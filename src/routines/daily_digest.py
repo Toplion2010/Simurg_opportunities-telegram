@@ -25,14 +25,15 @@ from datetime import datetime, timezone
 
 from aiogram import Bot
 
-from src.bot.keyboards.queue import opportunity_actions_keyboard
+from src.bot.keyboards.queue import closing_soon_keyboard, opportunity_actions_keyboard
 from src.bot.routers.queue import _card_text
 from src.core.config import Settings
 from src.core.enums import OpportunityStatus
 from src.core.logging import get_logger, setup_logging
 from src.core.notify import notify_admins
 from src.db.base import create_engine
-from src.db.repositories.opportunity import OpportunityRepository
+from src.db.repositories.opportunity import OpportunityRepository, PendingByDate
+from src.publisher.deadlines import local_today
 from src.db.session import create_session_factory
 
 logger = get_logger(__name__)
@@ -57,6 +58,28 @@ def route_candidates(candidates: list, auto_score: int, pick_min_score: int) -> 
     return auto, pick, review
 
 
+def urgent_to_skip(by_date: PendingByDate, auto_score: int) -> list[int]:
+    """Closing-soon rows the digest leaves alone, since they have their own
+    queue. One strong enough to auto-approve still goes through."""
+    return by_date.duplicates + [i for i in by_date.urgent if by_date.scores[i] < auto_score]
+
+
+async def announce_closing_soon(bot: Bot, admin_ids: list[int], count: int, days: int) -> None:
+    """Best-effort, like notify_admins(): never fails the digest."""
+    if not count:
+        return
+    noun = "opportunity closes" if count == 1 else "opportunities close"
+    for admin_id in admin_ids:
+        try:
+            await bot.send_message(
+                admin_id,
+                f"⏰ {count} {noun} within {days} days",
+                reply_markup=closing_soon_keyboard(),
+            )
+        except Exception:
+            logger.exception("closing_soon_push_failed", admin_id=admin_id)
+
+
 async def run() -> int:
     settings = Settings()
     setup_logging(settings.ENVIRONMENT)
@@ -79,8 +102,20 @@ async def run() -> int:
             if expired:
                 logger.info("expired_pending_rejected", count=len(expired), ids=expired)
 
+            by_date = await repo.split_pending_by_date(
+                local_today(), settings.URGENT_DAYS, settings.URGENT_MIN_SCORE
+            )
+            skip = urgent_to_skip(by_date, settings.AUTO_APPROVE_SCORE)
+            waiting = [i for i in by_date.urgent if i in skip]
+            logger.info("closing_soon", count=len(waiting), ids=waiting)
+            await announce_closing_soon(
+                bot, settings.ADMIN_IDS, len(waiting), settings.URGENT_DAYS
+            )
+
             candidates = await repo.get_digest_candidates(
-                min_score=settings.DIGEST_MIN_SCORE, limit=settings.DAILY_DIGEST_SIZE
+                min_score=settings.DIGEST_MIN_SCORE,
+                limit=settings.DAILY_DIGEST_SIZE,
+                exclude_ids=skip,
             )
             logger.info("digest_candidates_selected", count=len(candidates))
 

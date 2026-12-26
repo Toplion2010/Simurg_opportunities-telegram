@@ -1,4 +1,7 @@
-from datetime import date, datetime, timezone
+import re
+from datetime import date, datetime, timedelta, timezone
+from typing import NamedTuple
+from urllib.parse import urlsplit
 
 from sqlalchemy import select, update
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -9,7 +12,7 @@ from src.db.models.opportunity import Opportunity
 from src.db.models.raw_message import RawMessage
 from src.db.models.source_channel import SourceChannel
 from src.db.repositories.base import BaseRepository
-from src.publisher.deadlines import event_has_ended, has_passed_since
+from src.publisher.deadlines import closes_in_days, event_has_ended, has_passed_since
 
 
 def _apply_source_filter(stmt, source_kind: str | None):
@@ -40,6 +43,43 @@ def _apply_min_score(stmt, min_score: int):
     )
 
 
+def _apply_exclude(stmt, exclude_ids):
+    return stmt.where(Opportunity.id.not_in(exclude_ids)) if exclude_ids else stmt
+
+
+class PendingByDate(NamedTuple):
+    """Pending ids that don't belong in the normal queues."""
+
+    urgent: list[int]  # soonest first, then best score
+    duplicates: list[int]  # urgent too, but a repeat of another urgent or published one
+    expired: list[int]
+    scores: dict[int, int]  # of the urgent ones
+
+    @property
+    def all_ids(self) -> list[int]:
+        return self.urgent + self.duplicates + self.expired
+
+
+# Links to a whole channel or profile, shared by unrelated posts.
+_GENERIC_HOSTS = {"t.me", "instagram.com", "www.instagram.com"}
+
+
+def _same_post_keys(title: str | None, link: str | None) -> set[str]:
+    """Two rows sharing any of these are the same opportunity."""
+    keys = set()
+    if words := re.findall(r"\w+", (title or "").lower()):
+        keys.add("title:" + " ".join(words))
+    try:
+        parts = urlsplit((link or "").strip())
+    except ValueError:
+        return keys
+    if parts.netloc and parts.netloc.lower() not in _GENERIC_HOSTS and (
+        parts.path.strip("/") or parts.query
+    ):
+        keys.add("link:" + link.strip())
+    return keys
+
+
 class OpportunityRepository(BaseRepository[Opportunity]):
     def __init__(self, session: AsyncSession) -> None:
         super().__init__(session, Opportunity)
@@ -66,6 +106,7 @@ class OpportunityRepository(BaseRepository[Opportunity]):
         page_size: int = 5,
         source_kind: str | None = None,
         min_score: int = 0,
+        exclude_ids: list[int] | None = None,
     ) -> list[Opportunity]:
         # Best profile fit first; NULL relevance (unrated, e.g. pre-migration rows)
         # sorts last. Not NULLS LAST: this form is portable across SQLite and
@@ -76,6 +117,7 @@ class OpportunityRepository(BaseRepository[Opportunity]):
         stmt = select(Opportunity).where(Opportunity.status == OpportunityStatus.pending)
         stmt = _apply_source_filter(stmt, source_kind)
         stmt = _apply_min_score(stmt, min_score)
+        stmt = _apply_exclude(stmt, exclude_ids)
         stmt = stmt.order_by(
             Opportunity.relevance.is_(None).asc(),
             Opportunity.relevance.desc(),
@@ -85,7 +127,10 @@ class OpportunityRepository(BaseRepository[Opportunity]):
         return list(result.scalars().all())
 
     async def count_pending(
-        self, source_kind: str | None = None, min_score: int = 0
+        self,
+        source_kind: str | None = None,
+        min_score: int = 0,
+        exclude_ids: list[int] | None = None,
     ) -> int:
         from sqlalchemy import func
         stmt = select(func.count()).select_from(Opportunity).where(
@@ -93,6 +138,7 @@ class OpportunityRepository(BaseRepository[Opportunity]):
         )
         stmt = _apply_source_filter(stmt, source_kind)
         stmt = _apply_min_score(stmt, min_score)
+        stmt = _apply_exclude(stmt, exclude_ids)
         result = await self._session.execute(stmt)
         return result.scalar_one()
 
@@ -112,6 +158,63 @@ class OpportunityRepository(BaseRepository[Opportunity]):
             if has_passed_since(deadline, created_at.date(), today)
             or event_has_ended(duration, deadline, created_at.date(), today)
         ]
+
+    async def split_pending_by_date(
+        self, today: date, days: int, min_score: int
+    ) -> PendingByDate:
+        """Pending rows closing within `days`, and those already over. Checked in
+        Python for the same reason as find_expired_pending()."""
+        stmt = select(
+            Opportunity.id, Opportunity.deadline, Opportunity.duration,
+            Opportunity.created_at, Opportunity.relevance, Opportunity.title,
+            Opportunity.apply_link,
+        ).where(
+            Opportunity.status == OpportunityStatus.pending,
+            Opportunity.deadline.is_not(None) | Opportunity.duration.is_not(None),
+        )
+        expired, soon = [], []
+        for row in (await self._session.execute(stmt)).all():
+            collected = row.created_at.date()
+            if has_passed_since(row.deadline, collected, today) or event_has_ended(
+                row.duration, row.deadline, collected, today
+            ):
+                expired.append(row.id)
+                continue
+            if row.relevance is None or row.relevance < min_score:
+                continue
+            closes = closes_in_days(row.deadline, row.duration, collected, today)
+            if closes and closes[0] <= days:
+                soon.append((closes[0], -row.relevance, row.id, row))
+        if not soon:
+            return PendingByDate([], [], expired, {})
+
+        published = select(Opportunity.title, Opportunity.apply_link).where(
+            Opportunity.status == OpportunityStatus.published,
+            Opportunity.published_at >= datetime.combine(today, datetime.min.time())
+            - timedelta(days=30),
+        )
+        seen: set[str] = set()
+        for title, link in (await self._session.execute(published)).all():
+            seen |= _same_post_keys(title, link)
+
+        urgent, duplicates, scores = [], [], {}
+        for _, _, id_, row in sorted(soon, key=lambda s: s[:3]):
+            keys = _same_post_keys(row.title, row.apply_link)
+            if keys & seen:
+                duplicates.append(id_)
+            else:
+                urgent.append(id_)
+                scores[id_] = row.relevance
+            seen |= keys
+        return PendingByDate(urgent, duplicates, expired, scores)
+
+    async def get_by_ids(self, ids: list[int]) -> list[Opportunity]:
+        """These rows, in the order of `ids`."""
+        if not ids:
+            return []
+        rows = await self._session.execute(select(Opportunity).where(Opportunity.id.in_(ids)))
+        by_id = {opp.id: opp for opp in rows.scalars()}
+        return [by_id[i] for i in ids if i in by_id]
 
     async def reject_pending(self, ids: list[int]) -> None:
         """Reject these rows, skipping any an admin decided in the meantime."""
@@ -220,7 +323,9 @@ class OpportunityRepository(BaseRepository[Opportunity]):
         result = await self._session.execute(stmt)
         return {(cat.value if cat else None): count for cat, count in result.all()}
 
-    async def get_digest_candidates(self, min_score: int, limit: int) -> list[Opportunity]:
+    async def get_digest_candidates(
+        self, min_score: int, limit: int, exclude_ids: list[int] | None = None
+    ) -> list[Opportunity]:
         """Best pending, not-yet-digested opportunities for a daily digest run.
 
         Best-first by score, then soonest deadline, then oldest first —
@@ -245,6 +350,7 @@ class OpportunityRepository(BaseRepository[Opportunity]):
             )
             .limit(limit)
         )
+        stmt = _apply_exclude(stmt, exclude_ids)
         result = await self._session.execute(stmt)
         return list(result.scalars().all())
 
