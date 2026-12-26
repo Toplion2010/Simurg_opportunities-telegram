@@ -87,3 +87,15 @@ def test_cleanup_runaway_dots_become_one_ellipsis():
 def test_empty_inputs():
     assert summarize(None) is None
     assert summarize("   ") is None
+
+
+def test_housekeeping_sentences_are_dropped():
+    from pipeline.description import summarize
+
+    cosmo = ("Join our Discord and update your division and country in your Devpost "
+             "registration questions to be eligible for prizes. Visit our website: "
+             "https://cosmohacks.com/ Follow our Instagram: https://www.instagram.com/x")
+    assert summarize(cosmo) is None
+    assert summarize("Build AI tools for climate. Teams of up to 4. Join our Discord for updates.") == (
+        "Build AI tools for climate. Teams of up to 4."
+    )

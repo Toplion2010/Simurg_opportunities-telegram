@@ -10,6 +10,8 @@ It never rewrites prose. It only:
   - strips scraping leftovers ("Read more", "[…]")
   - drops a trailing incomplete sentence, so the text ends on the last
     complete one -- and never appends an ellipsis of its own
+  - drops housekeeping sentences ("Join our Discord…", "Follow our
+    Instagram: https://…") that say nothing about the event
 """
 
 from __future__ import annotations
@@ -46,6 +48,13 @@ _DOUBLE_PUNCT_RES = [
 # Sentence boundary: terminal punctuation, optional closing quote/bracket,
 # whitespace, then something that can start a sentence.
 _BOUNDARY_RE = re.compile(r"([.!?])([\"'”’)\]]*)\s+(?=[\"'“‘(\[]?[A-Z0-9#@$€£¥\U0001F300-\U0001FAFF])")
+
+# Sentences that are links or community chores, not a description of the event.
+_HOUSEKEEPING_RE = re.compile(
+    r"https?://|www\.|discord|instagram|telegram|whatsapp|linkedin|twitter|\bx\.com\b|"
+    r"follow (?:us|our)|visit our (?:website|site|page)|registration questions?",
+    re.IGNORECASE,
+)
 
 _ENDS_COMPLETE_RE = re.compile(r"(?<!\.\.)[.!?][\"'”’)\]]*$")
 _ENDS_ELLIPSIS_RE = re.compile(r"(?:…|\.{3})[\"'”’)\]]*$")
@@ -114,7 +123,10 @@ def summarize(text: str | None, max_sentences: int = 3, max_chars: int | None = 
     if not cleaned:
         return None
 
-    sentences = split_sentences(cleaned)[:max_sentences]
+    sentences = [s for s in split_sentences(cleaned) if not _HOUSEKEEPING_RE.search(s)]
+    if not sentences:
+        return None
+    sentences = sentences[:max_sentences]
     complete = list(sentences)
     while complete and not _is_complete(complete[-1]):
         complete.pop()
