@@ -208,3 +208,19 @@ def test_devpost_enrich_keeps_listing_image_without_share_image(fixture_response
     h.image_url = "https://img.test/thumb.png"
 
     assert DevpostSource().enrich(h).image_url == "https://img.test/thumb.png"
+
+
+def test_devpost_enrich_prefers_full_size_banner_over_share_thumbnail(monkeypatch):
+    from conftest import FakeResponse
+
+    banner = "https://d112y698adiu2z.cloudfront.net/photos/production/challenge_photos/006/224/633/datas/original.png"
+    html = f"""
+    <meta property="og:image" content="https://d112y698adiu2z.cloudfront.net/photos/production/challenge_thumbnails/006/224/625/datas/large.png">
+    <img src="{banner.replace('original', 'full_width')}"><a href="{banner}">banner</a>
+    <script type="application/ld+json" id="challenge-json-ld">
+    {{"description": "A long enough description of the hackathon for the post.",
+     "endDate": "2026-09-27T03:00:00.000-04:00"}}
+    </script>
+    """
+    monkeypatch.setattr("sources.devpost.get", lambda *a, **k: FakeResponse(html))
+    assert DevpostSource().enrich(_bare_hackathon()).image_url == banner

@@ -35,6 +35,10 @@ class Hackathon:
     # What the cover's kicker calls it. Every source lists hackathons; a
     # manual_post.py spec can say e.g. "Competition".
     kind: str = "Hackathon"
+    # Other pictures to try, in order, when image_url is missing or fails
+    # pipeline/cover.py's size/shape check (e.g. a Devpost banner that is a
+    # thin strip, then the page's background image).
+    extra_image_urls: list[str] = field(default_factory=list)
 
 
 class Source(ABC):
