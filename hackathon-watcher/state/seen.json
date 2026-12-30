@@ -528,12 +528,6 @@
     "title": "Cloud",
     "url": "https://dev.events/hackathons/cloud"
   },
-  "code con|2026-10-28": {
-    "ends_at": "2026-10-30",
-    "first_seen": "2026-10-28",
-    "title": "Code-con",
-    "url": "https://code-con.devpost.com"
-  },
   "code for change|2026-11-05": {
     "ends_at": "2026-12-01",
     "first_seen": "2026-11-05",
@@ -1346,18 +1340,6 @@
     "title": "Kiroween 2026",
     "url": "https://kiroween.devpost.com"
   },
-  "lancerhacks1 0|2026-10-30": {
-    "ends_at": "2026-10-30",
-    "first_seen": "2026-10-30",
-    "title": "LancerHacks1.0",
-    "url": "https://lancerhacks1-0.devpost.com"
-  },
-  "lancerhacks|2026-10-27": {
-    "ends_at": "2026-10-30",
-    "first_seen": "2026-10-28",
-    "title": "LancerHacks",
-    "url": "https://lancerhacks2026.devpost.com"
-  },
   "language conditioned visual navigation|2026-09-28": {
     "ends_at": "2026-11-20",
     "first_seen": "2026-10-02",
@@ -1531,12 +1513,6 @@
     "first_seen": "2026-12-18",
     "title": "Nebius AI Builder Hackathon",
     "url": "https://nebiusaibuilderhackathon.devpost.com"
-  },
-  "nebius x nvidia global ai|2026-08-26": {
-    "ends_at": "2026-10-30",
-    "first_seen": "2026-08-26",
-    "title": "Nebius x NVIDIA Global AI Hackathon",
-    "url": "https://nebiusglobalaihackathon.devpost.com"
   },
   "neural storm|2026-11-02": {
     "ends_at": "2026-11-04",
@@ -1761,12 +1737,6 @@
     "title": "Predict Price Movements from Limit Order Book Data",
     "url": "https://wundernn.io/connectome"
   },
-  "predict whether ai systems answer benchmark items correctly|None": {
-    "ends_at": "2026-10-30",
-    "first_seen": "2026-09-28",
-    "title": "Predict Whether AI Systems Answer Benchmark Items Correctly",
-    "url": "https://aimslab.stanford.edu/competition"
-  },
   "promptwaves|2026-12-09": {
     "ends_at": "2026-12-10",
     "first_seen": "2026-11-22",
@@ -1784,12 +1754,6 @@
     "first_seen": "2026-12-19",
     "title": "Q2 DataRide 2027",
     "url": "https://mannheim.adfc.de/artikel/hackathon-2027"
-  },
-  "qloo agent|2026-09-30": {
-    "ends_at": "2026-10-30",
-    "first_seen": "2026-09-30",
-    "title": "Qloo Agent Hackathon",
-    "url": "https://qloo.devpost.com"
   },
   "qnx global|2026-11-02": {
     "ends_at": "2026-12-15",
