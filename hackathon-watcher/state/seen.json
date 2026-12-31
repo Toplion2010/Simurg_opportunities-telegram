@@ -11,12 +11,6 @@
     "title": "305 CodeFest Edition December 2026 — 305Hackathons.vercel.app",
     "url": "https://305codefestdec2026.devpost.com"
   },
-  "305 empowher edition october|2026-10-14": {
-    "ends_at": "2026-10-31",
-    "first_seen": "2026-10-14",
-    "title": "305 EmpowHER Edition October 2026",
-    "url": "https://305empowheroct2026.devpost.com"
-  },
   "305 veterans edition november 305hackathons vercel app|2026-11-01": {
     "ends_at": "2026-11-30",
     "first_seen": "2026-11-01",
@@ -821,6 +815,12 @@
     "title": "Europe",
     "url": "https://dev.events/hackathons/EU"
   },
+  "evensonarisnord|2026-12-31": {
+    "ends_at": "2026-12-31",
+    "first_seen": "2026-12-31",
+    "title": "evensonarisnord",
+    "url": "https://evensonarisnord.devpost.com"
+  },
   "event contracts|2026-08-25": {
     "ends_at": null,
     "first_seen": "2026-08-23",
@@ -869,12 +869,6 @@
     "title": "Forgis x NVIDIA Physical AI Hackathon",
     "url": "https://dev.events/conferences/forgis-x-nvidia-physical-ai-hackathon-iguoflir"
   },
-  "founding 100|2026-10-22": {
-    "ends_at": "2026-10-31",
-    "first_seen": "2026-10-18",
-    "title": "Founding-100",
-    "url": "https://founding-100.waycode.in"
-  },
   "frontier 26|2026-12-04": {
     "ends_at": "2026-12-24",
     "first_seen": "2026-12-13",
@@ -893,23 +887,11 @@
     "title": "Full-stack",
     "url": "https://dev.events/hackathons/fullstack"
   },
-  "fuse society blueprint|2026-10-24": {
-    "ends_at": "2026-10-31",
-    "first_seen": "2026-10-24",
-    "title": "FUSE Society Blueprint 2026",
-    "url": "https://fuse-society-blueprint-2026.devpost.com"
-  },
   "future materials|2026-12-10": {
     "ends_at": "2026-12-26",
     "first_seen": "2026-12-10",
     "title": "Future Materials",
     "url": "https://future-materials.devpost.com"
-  },
-  "galuxium nexus v2|2026-07-15": {
-    "ends_at": "2026-10-31",
-    "first_seen": "2026-09-13",
-    "title": "Galuxium Nexus V2",
-    "url": "https://galuxium-nexus-v2-29411.devpost.com"
   },
   "gdg x cs project sprint|2026-11-23": {
     "ends_at": "2026-11-24",
@@ -1026,12 +1008,6 @@
     "first_seen": "2026-12-12",
     "title": "GrainZap Global Innovation Challenge 2026",
     "url": "https://dev.events/conferences/grain-zap-global-innovation-challenge-2026-4xlavo1f"
-  },
-  "graph hacks|2026-10-14": {
-    "ends_at": "2026-10-31",
-    "first_seen": "2026-10-14",
-    "title": "Graph Hacks",
-    "url": "https://graph-hacks.devpost.com"
   },
   "green shift hacks|2026-10-18": {
     "ends_at": "2026-11-17",
@@ -1160,12 +1136,6 @@
     "title": "Health-a-thon 2026",
     "url": "https://healthathon.reskilll.com"
   },
-  "hefty hacks|2026-10-23": {
-    "ends_at": "2026-10-31",
-    "first_seen": "2026-08-23",
-    "title": "Hefty-Hacks",
-    "url": "https://hefty-hacks.devfolio.co"
-  },
   "herhack|2026-10-17": {
     "ends_at": "2026-11-10",
     "first_seen": "2026-10-18",
@@ -1285,12 +1255,6 @@
     "first_seen": "2026-11-07",
     "title": "Intermountain Quantum Competition",
     "url": "https://iqc.devpost.com"
-  },
-  "interwell hack2 0|2026-10-03": {
-    "ends_at": "2026-10-31",
-    "first_seen": "2026-10-03",
-    "title": "InterWell Hack2.0",
-    "url": "https://interwell-hack2-0.devpost.com"
   },
   "iqoo builders cup india edition|None": {
     "ends_at": null,
@@ -1550,12 +1514,6 @@
     "title": "Nexconn Build Challenge 2026",
     "url": "https://reskilll.com/hack/nexconn"
   },
-  "next byte hacks v5|2026-10-06": {
-    "ends_at": "2026-10-31",
-    "first_seen": "2026-10-06",
-    "title": "Next Byte Hacks V5",
-    "url": "https://next-byte-hacks-v5.devpost.com"
-  },
   "nextgen stem|2026-12-26": {
     "ends_at": "2027-01-02",
     "first_seen": "2026-12-04",
@@ -1610,12 +1568,6 @@
     "first_seen": "2026-11-12",
     "title": "Open Agentic Web Challenge",
     "url": "https://cognizant-agenticweb.devpost.com"
-  },
-  "open source impact|2026-09-30": {
-    "ends_at": "2026-10-31",
-    "first_seen": "2026-09-30",
-    "title": "Open Source Impact",
-    "url": "https://open-source-impact.devpost.com"
   },
   "open source|2027-05-20": {
     "ends_at": "2027-05-21",
