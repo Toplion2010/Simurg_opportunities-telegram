@@ -78,6 +78,8 @@ def test_start_date_is_not_an_end(duration):
 
 
 def test_daily_cleanup_rejects_the_ended_one():
+    pytest.importorskip("aiosqlite")
+
     async def go():
         engine = create_async_engine("sqlite+aiosqlite://")
         async with engine.begin() as conn:
