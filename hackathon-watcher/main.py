@@ -11,7 +11,8 @@ import argparse
 import logging
 import os
 import sys
-from datetime import date
+from datetime import date, datetime, timezone
+from pathlib import Path
 
 import config
 from pipeline.cover import event_art
@@ -33,6 +34,17 @@ if hasattr(sys.stdout, "reconfigure"):
 
 logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s: %(message)s")
 logger = logging.getLogger("main")
+
+# Shared with the Simurg bot; see src/core/pause.py.
+PAUSE_FILE = Path(__file__).resolve().parents[1] / "publish_pause_until.txt"
+
+
+def _paused_until() -> datetime | None:
+    text = PAUSE_FILE.read_text(encoding="utf-8").strip() if PAUSE_FILE.exists() else ""
+    if not text:
+        return None
+    until = datetime.fromisoformat(text)
+    return until if datetime.now(tz=timezone.utc) < until else None
 
 
 def _resolve_sources(names: list[str] | None) -> dict[str, type[Source]]:
@@ -140,6 +152,11 @@ def main() -> None:
              "with -f, re-posts exactly that one",
     )
     args = parser.parse_args()
+
+    until = _paused_until()
+    if until and not (args.dry_run or args.seed):
+        logger.info("posting paused until %s, nothing fetched or posted", until.isoformat())
+        return
 
     fetched = fetch_all(args.resources, args.limit)
     logger.info("fetched: %d", len(fetched))

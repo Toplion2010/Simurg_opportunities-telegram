@@ -203,16 +203,17 @@ def _jpeg(img: Image.Image) -> bytes:
 
 
 def event_art(h: Hackathon) -> Image.Image | None:
-    if not h.image_url:
-        return None
-    img = _fetch_image(h.image_url)
-    if img is None:
-        return None
-    reason = art_rejection(img.width, img.height)
-    if reason:
-        logger.info("cover: event art rejected for %r: %s", h.title, reason)
-        return None
-    return img
+    """The first of the event's pictures that passes the size/shape check."""
+    for url in dict.fromkeys(u for u in [h.image_url, *h.extra_image_urls] if u):
+        img = _fetch_image(url)
+        if img is None:
+            continue
+        reason = art_rejection(img.width, img.height)
+        if reason:
+            logger.info("cover: event art rejected for %r: %s (%s)", h.title, reason, url)
+            continue
+        return img
+    return None
 
 
 def build_cover(h: Hackathon, checked_on: date | None = None,

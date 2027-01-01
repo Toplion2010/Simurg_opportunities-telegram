@@ -14,7 +14,7 @@ is lost content the channel never sees.
     NEVER treated as expired.
   * An ambiguous all-numeric date (12/09/2026 -- day-first or month-first?)
     returns None rather than guessing, unless one component is > 12 and settles
-    it.
+    it. Dots settle it too: 05.10.2026 is only ever written day-first.
 """
 
 import re
@@ -44,6 +44,28 @@ _DAY_MONTH = re.compile(rf"\b{_DAY_RE}\s+{_MONTH_RE}\b", re.I)
 _MONTH_DAY = re.compile(rf"\b{_MONTH_RE}\s+{_DAY_RE}\b", re.I)
 # All-numeric: 12/09/2026, 12.09.2026
 _NUMERIC = re.compile(r"\b(\d{1,2})[/.](\d{1,2})[/.](\d{4})\b")
+# "25.10.26", "25/10/26". Same separator twice, so a time range can't match.
+_SHORT_YEAR = re.compile(r"(?<![\d/.])(\d{1,2})([/.])(\d{1,2})\2([23]\d)(?![\d/]|\.\d)")
+
+# Russian and Kazakh month names, which the extractor sometimes copies as is.
+# Whole words only: "мар" + anything would also match "марафон".
+_CYRILLIC_MONTHS = {
+    "jan": r"январ[ья]|янв|қаңтар",
+    "feb": r"феврал[ья]|фев|ақпан",
+    "mar": r"марта?|наурыз",
+    "apr": r"апрел[ья]|апр|сәуір",
+    "may": r"ма[йя]|мамыр",
+    "jun": r"июн[ья]|маусым",
+    "jul": r"июл[ья]|шілде",
+    "aug": r"августа?|авг|тамыз",
+    "sep": r"сентябр[ья]|сент?|қыркүйек",
+    "oct": r"октябр[ья]|окт|қазан",
+    "nov": r"ноябр[ья]|ноя|қараша",
+    "dec": r"декабр[ья]|дек|желтоқсан",
+}
+_CYRILLIC_MONTH = re.compile(
+    r"\b(?:" + "|".join(f"(?P<{k}>{v})" for k, v in _CYRILLIC_MONTHS.items()) + r")\b", re.I
+)
 
 # The web catalogs write "Dates not announced — last checked August 22, 2026":
 # the only date there is when someone looked, not a deadline.
@@ -70,8 +92,15 @@ _FIRST_DAY_RANGES = (
     re.compile(rf"\b(?P<m>{_MONTH_RE})\s+(?P<d>\d{{1,2}})(?:st|nd|rd|th)?{_TO}{_DAY2}\b(?!\s+{_MONTH_RE})(?P<y>,?\s+20\d{{2}})?\b", re.I),
 )
 # A lone date next to these is when something begins, not when it ends.
-_STARTS = re.compile(r"\b(?:from|starts?|starting|begins?|beginning|since|kick-?off)\b", re.I)
-_LENGTH = re.compile(r"\b(?:(?!1[\s-]*day\b)\d+[\s-]*days?|weeks?|months?|years?|semesters?)\b", re.I)
+_STARTS = re.compile(
+    r"\b(?:from|starts?|starting|begins?|beginning|since|kick-?off"
+    r"|со?|начало|начин\w*|старт\w*|баста\w*)\b", re.I
+)
+_LENGTH = re.compile(
+    r"\b(?:(?!1[\s-]*day\b)\d+[\s-]*days?|weeks?|months?|years?|semesters?"
+    r"|(?!1[\s-]*(?:день|күн)\b)\d{1,2}[\s-]*(?:дн|ден|күн)\w*"
+    r"|недел\w*|месяц\w*|семестр\w*|апта\w*|\d{1,2}[\s-]*(?:год\w*|лет|ай|жыл))\b", re.I
+)
 
 # "23 November – December 2026": over at some unnamed day of that month.
 _MONTH_ONLY = re.compile(rf"(?<!\d )(?<!st )(?<!nd )(?<!rd )(?<!th )\b{_MONTH_RE}\s+{_YEAR_RE}\b", re.I)
@@ -84,6 +113,13 @@ def _build(year: int, month: int, day: int) -> date | None:
         return None
 
 
+def _normalize(text: str) -> str:
+    """`text` with two-digit years and Cyrillic months rewritten into the forms
+    the patterns above read: "25.10.26" -> "25.10.2026", "10 августа" -> "10 aug"."""
+    text = _SHORT_YEAR.sub(r"\1\2\3\g<2>20\4", text)
+    return _CYRILLIC_MONTH.sub(lambda m: m.lastgroup, text)
+
+
 def parse_deadline(text: str | None, today: date | None = None) -> date | None:
     """The date `text` refers to, or None if it does not confidently name one.
 
@@ -94,6 +130,7 @@ def parse_deadline(text: str | None, today: date | None = None) -> date | None:
     if not text or _NOT_ANNOUNCED.search(text):
         return None
     today = today or date.today()
+    text = _normalize(text)
 
     if m := _ISO.search(text):
         return _build(int(m[1]), int(m[2]), int(m[3]))
@@ -110,6 +147,8 @@ def parse_deadline(text: str | None, today: date | None = None) -> date | None:
             return _build(year, second, first)  # day-first, settled
         if second > 12 and first <= 12:
             return _build(year, first, second)  # month-first, settled
+        if "/" not in m[0]:
+            return _build(year, second, first)  # dots are day-first
         return None  # genuinely ambiguous -- do not guess
 
     for pattern, day_first in ((_DAY_MONTH, True), (_MONTH_DAY, False)):
@@ -145,6 +184,7 @@ def has_passed_since(text: str | None, collected: date, today: date | None = Non
     today = today or date.today()
     if not text or _NOT_ANNOUNCED.search(text) or _OPEN_ENDED.search(text):
         return False
+    text = _normalize(text)
     # "October 2026; final round March 2027" -- a later year is still ahead.
     if any(int(y) > today.year for y in re.findall(r"\b20\d{2}\b", text)):
         return False
@@ -187,7 +227,7 @@ def event_has_ended(
     if closes and closes >= today:
         return False
 
-    text = _drop_old_years(duration, collected)
+    text = _drop_old_years(_normalize(duration), collected)
     if any(
         (int(m[2]), _MONTHS[m[1][:3].lower()]) >= (today.year, today.month)
         for m in _MONTH_ONLY.finditer(text)
@@ -235,7 +275,7 @@ def closes_in_days(
     if deadline and _OPEN_ENDED.search(deadline):
         return None
     if deadline and not _NOT_ANNOUNCED.search(deadline):
-        text = deadline
+        text = _normalize(deadline)
         for pattern, keep in _RANGES:  # "1 Nov – 17 Dec": closes on the 17th
             text = pattern.sub(keep, text)
         found = _all_dates(text, collected)
@@ -247,7 +287,7 @@ def closes_in_days(
 
     if not duration or _NOT_ANNOUNCED.search(duration) or _OPEN_ENDED.search(duration):
         return None
-    found = _all_dates(_first_days(_drop_old_years(duration, collected)), collected)
+    found = _all_dates(_first_days(_drop_old_years(_normalize(duration), collected)), collected)
     # Already started counts as too late to join.
     if not found or None in found or min(found) < today:
         return None

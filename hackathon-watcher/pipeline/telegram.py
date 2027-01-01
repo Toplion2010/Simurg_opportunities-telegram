@@ -97,7 +97,18 @@ def _eligibility_line(h: Hackathon) -> str | None:
 
 
 def _organizer_line(h: Hackathon) -> str | None:
-    return f"\U0001F3E2 {html.escape(h.organizer)}" if h.organizer else None
+    """None when there is no organizer or it just repeats the title
+    ("Cosmo Hacks" for "Cosmo Hacks 2026")."""
+    if not h.organizer:
+        return None
+    org, title = _alnum(h.organizer), _alnum(h.title)
+    if org and (org in title or title in org):
+        return None
+    return f"\U0001F3E2 {html.escape(h.organizer)}"
+
+
+def _alnum(text: str | None) -> str:
+    return re.sub(r"[^0-9a-z]", "", (text or "").lower())
 
 
 _HASHTAG_STRIP_RE = re.compile(r"[^\w]+")

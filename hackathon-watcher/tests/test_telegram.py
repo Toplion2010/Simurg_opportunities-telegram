@@ -367,3 +367,10 @@ def test_worldwide_location_uses_globe_not_pin():
 def test_footer_handle_override_per_channel():
     text = format_message(_h(), handle="@simurg_opportunities", checked_on=date(2026, 10, 11))
     assert text.endswith("✓ Checked by Simurg · 11 Oct\n@simurg_opportunities")
+
+
+def test_organizer_line_hidden_when_it_repeats_the_title():
+    from pipeline.telegram import _organizer_line
+
+    assert _organizer_line(_h(title="Cosmo Hacks 2026", organizer="Cosmo Hacks")) is None
+    assert "Major League Hacking" in _organizer_line(_h(title="Cosmo Hacks 2026", organizer="Major League Hacking"))

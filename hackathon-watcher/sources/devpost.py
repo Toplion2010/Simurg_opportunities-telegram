@@ -200,6 +200,36 @@ def _extract_eligibility(soup: BeautifulSoup) -> str | None:
         return None
 
 
+# The organizer's banner on the challenge page. Devpost serves each upload in
+# several renditions; "original" is the full-size file.
+_HERO_IMAGE_RE = re.compile(
+    r"https?://[^\"'()\s]+/challenge_photos/[\d/]+/datas/original\.(?:png|jpe?g|webp)",
+    re.IGNORECASE,
+)
+
+
+# The challenge page's full-page background, a fallback when the banner is a
+# thin strip.
+_BACKGROUND_IMAGE_RE = re.compile(
+    r"https?://[^\"'()\s]+/challenge_background_images/[\d/]+/datas/original\.(?:png|jpe?g|webp)",
+    re.IGNORECASE,
+)
+
+
+def _extract_background_image(page_html: str) -> str | None:
+    m = _BACKGROUND_IMAGE_RE.search(page_html)
+    return m.group(0) if m else None
+
+
+def _extract_hero_image(page_html: str) -> str | None:
+    """The challenge's banner photo, full size. Devpost's og:image is only
+    the 300x300 thumbnail, which is too small for a cover; the banner is
+    the organizer's real art. pipeline/cover.py still checks its size and
+    shape before using it."""
+    m = _HERO_IMAGE_RE.search(page_html)
+    return m.group(0) if m else None
+
+
 def _extract_og_image(soup: BeautifulSoup) -> str | None:
     """The challenge page's share image. The listing API only gives a small
     square thumbnail, which looked blurry stretched across a cover; the share
@@ -348,5 +378,12 @@ class DevpostSource(Source):
             required_tech=[],  # no reliable structured source on Devpost
             deadline=_extract_deadline(ld),
             sponsors=_extract_sponsors(soup),
-            image_url=_extract_og_image(soup) or hackathon.image_url,
+            image_url=(
+                _extract_hero_image(page_html) or _extract_og_image(soup) or hackathon.image_url
+            ),
+            # Tried in order when the banner fails the cover size/shape check.
+            extra_image_urls=[
+                u for u in (_extract_background_image(page_html), _extract_og_image(soup),
+                            hackathon.image_url) if u
+            ],
         )
