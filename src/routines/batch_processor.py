@@ -29,6 +29,7 @@ from src.collector.fetcher import (
 from src.core.config import Settings
 from src.core.logging import get_logger, setup_logging
 from src.core.notify import notify_admins
+from src.core.pause import paused_until
 from src.core.telethon_client import connect_second_reaction_client
 from src.db.base import create_engine
 from src.db.session import create_session_factory
@@ -125,25 +126,28 @@ async def run() -> int:
             await _drain_admin_updates(settings, session_factory, bot)
 
         # --- 4: publish whatever is approved and due -------------------------
-        telethon_clients = [c for c in (client, second_client) if c is not None]
-        try:
-            await publish_scheduled(settings, session_factory, bot, telethon_clients=telethon_clients)
-        except Exception:
-            logger.exception("publish_scheduled_failed")
+        if until := paused_until():
+            logger.info("publishing_paused", until=until.isoformat())
+        else:
+            telethon_clients = [c for c in (client, second_client) if c is not None]
+            try:
+                await publish_scheduled(settings, session_factory, bot, telethon_clients=telethon_clients)
+            except Exception:
+                logger.exception("publish_scheduled_failed")
 
-        # Starred stories (src/bot/routers/queue.py's "📸 Story" button) go out
-        # through the primary userbot client specifically -- it's the one
-        # that must be an admin with "Post Stories" rights on all three
-        # channels; the second reaction-only account has no such requirement.
-        try:
-            await publish_stories(settings, session_factory, bot, client=client)
-        except Exception:
-            logger.exception("publish_stories_failed")
+            # Starred stories (src/bot/routers/queue.py's "📸 Story" button) go out
+            # through the primary userbot client specifically -- it's the one
+            # that must be an admin with "Post Stories" rights on all three
+            # channels; the second reaction-only account has no such requirement.
+            try:
+                await publish_stories(settings, session_factory, bot, client=client)
+            except Exception:
+                logger.exception("publish_stories_failed")
 
-        try:
-            await publish_reminders(settings, session_factory, bot, telethon_clients=telethon_clients)
-        except Exception:
-            logger.exception("publish_reminders_failed")
+            try:
+                await publish_reminders(settings, session_factory, bot, telethon_clients=telethon_clients)
+            except Exception:
+                logger.exception("publish_reminders_failed")
 
         # --- 5: report -------------------------------------------------------
         duration = round(time.monotonic() - started_at, 2)

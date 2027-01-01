@@ -15,6 +15,7 @@ from aiogram import Bot
 
 from src.core.config import Settings
 from src.core.logging import get_logger, setup_logging
+from src.core.pause import paused_until
 from src.core.telethon_client import (
     connect_primary_client,
     connect_second_reaction_client,
@@ -54,6 +55,10 @@ async def run() -> None:
     try:
         logger.info("draining_admin_updates")
         await _drain_admin_updates(settings, session_factory, bot)
+
+        if until := paused_until():
+            logger.info("publishing_paused", until=until.isoformat())
+            return
 
         logger.info("publishing_due")
         await publish_scheduled(settings, session_factory, bot, telethon_clients=telethon_clients)
